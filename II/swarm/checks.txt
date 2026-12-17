@@ -1,0 +1,34 @@
+Verified 40 grouped symmetric cubes, all 4096 ordered entries, exact integers.
+Verified 103 cubes for W5 on all 32768 entries, exact cyclotomic arithmetic.
+Passed 256 input pairs / 4096 rational checks.
+Checked 6 leg families. Closed inner labels: [1, 2, 4, 6, 8, 9]
+Upper witness verified: 49 AND and 156 XOR.
+AND, XOR lower at classical root 64 48
+AND, XOR lower at classical root 63 59
+AND, XOR lower at classical root 62 66
+AND, XOR lower at classical root 61 73
+AND, XOR lower at classical root 60 76
+AND, XOR lower at classical root 59 83
+AND, XOR lower at classical root 58 86
+AND, XOR lower at classical root 57 89
+AND, XOR lower at classical root 56 88
+scan222.bin maps 256 lengths {1: 218, 2: 38} shapes 14
+Strictly unsupported fronts {}
+absolute max across integer budgets 0 example 0 ((0, 0),)
+relative max across integer budgets 0 example 0 ((0, 0),)
+batch max across integer budgets 1 example 0 ((0, 0),)
+scan223.bin maps 4096 lengths {1: 2914, 2: 1182} shapes 21
+Strictly unsupported fronts {}
+absolute max across integer budgets 1/2 example 757 ((3, 4), (5, 3))
+relative max across integer budgets 1/8 example 757 ((3, 4), (5, 3))
+batch max across integer budgets 2 example 757 ((3, 4), (5, 3))
+scan224.bin maps 65536 lengths {1: 48014, 2: 17522} shapes 34
+Strictly unsupported fronts {}
+absolute max across integer budgets 2/3 example 13673 ((3, 4), (6, 3))
+relative max across integer budgets 1/6 example 13673 ((3, 4), (6, 3))
+batch max across integer budgets 3 example 13673 ((3, 4), (6, 3))
+scan233.bin maps 262144 lengths {1: 156790, 2: 103410, 3: 1944} shapes 67
+Strictly unsupported fronts {((4, 8), (5, 6), (6, 3)): 12, ((4, 7), (5, 6), (6, 4)): 144}
+absolute max across integer budgets 2/3 example 14926 ((3, 5), (6, 4))
+relative max across integer budgets 2/15 example 14926 ((3, 5), (6, 4))
+batch max across integer budgets 3 example 14926 ((3, 5), (6, 4))

@@ -1,0 +1,20 @@
+scan222.bin maps 256 lengths {1: 218, 2: 38} shapes 14
+Strictly unsupported fronts {}
+absolute max across integer budgets 0 example 0 ((0, 0),)
+relative max across integer budgets 0 example 0 ((0, 0),)
+batch max across integer budgets 1 example 0 ((0, 0),)
+scan223.bin maps 4096 lengths {1: 2914, 2: 1182} shapes 21
+Strictly unsupported fronts {}
+absolute max across integer budgets 1/2 example 757 ((3, 4), (5, 3))
+relative max across integer budgets 1/8 example 757 ((3, 4), (5, 3))
+batch max across integer budgets 2 example 757 ((3, 4), (5, 3))
+scan224.bin maps 65536 lengths {1: 48014, 2: 17522} shapes 34
+Strictly unsupported fronts {}
+absolute max across integer budgets 2/3 example 13673 ((3, 4), (6, 3))
+relative max across integer budgets 1/6 example 13673 ((3, 4), (6, 3))
+batch max across integer budgets 3 example 13673 ((3, 4), (6, 3))
+scan233.bin maps 262144 lengths {1: 156790, 2: 103410, 3: 1944} shapes 67
+Strictly unsupported fronts {((4, 8), (5, 6), (6, 3)): 12, ((4, 7), (5, 6), (6, 4)): 144}
+absolute max across integer budgets 2/3 example 14926 ((3, 5), (6, 4))
+relative max across integer budgets 2/15 example 14926 ((3, 5), (6, 4))
+batch max across integer budgets 3 example 14926 ((3, 5), (6, 4))

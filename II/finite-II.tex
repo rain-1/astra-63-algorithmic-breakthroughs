@@ -1,0 +1,220 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,newpxtext,newpxmath,sourcesanspro,microtype,graphicx,booktabs,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{102438}\definecolor{blue}{HTML}{144CCA}\definecolor{rust}{HTML}{A13A17}\definecolor{ice}{HTML}{EAF1FC}
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,pdftitle={When does a better exponent cost more?}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries THE PRICE OF A GATE}\fancyhead[R]{\sffamily\small FINITE COMPUTATION  II}\fancyfoot[L]{\sffamily\small Research note \enspace / \enspace 17 December 2026}\fancyfoot[R]{\sffamily\bfseries\thepage}
+\setlength{\parskip}{6pt}\setlength{\parindent}{0pt}\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\topic}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}{\sffamily\bfseries\color{blue} #1\enspace /\par}\vspace{1mm}{\sffamily\bfseries\fontsize{24}{27}\selectfont #2\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{blue}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{\sffamily #1}}\par\endgroup}
+\newcommand{\e}{\varepsilon}\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}
+\renewcommand{\arraystretch}{1.2}\raggedbottom
+\begin{document}\color{navy}
+\topic{01}{When does a better exponent cost more?}
+{\sffamily\large Part II \quad / \quad Finite frontiers and a test for Fourier circuits}
+
+A fast construction with an enormous coefficient is evidence about one construction. To show that the expense belongs to the problem, take the minimum over \emph{all} permitted computations at each size first. Only then ask how expensive a proposed exponent is.
+
+\sub{Three questions with different answers}
+\textbf{Can prices hide necessary gates?} Yes. In a family of prefix circuits, every possible exchange rate between size and depth misses the exact optimum at depth four. The number of gates missed grows without bound. In a separate communication problem the fraction of the true cost missed tends to one. Pages 2--4 give proofs.
+
+\textbf{Can finite witnesses see costs lost under repeated composition?} Yes. A substitution test certifies that four grouped copies of the W tensor require at least 34 products. It remains valid when a circuit mixes independent jobs. An additive extension exists, although the explicit test is only proved superadditive. Pages 5--7 explain the distinction.
+
+\textbf{Does an optimal Fourier circuit have a galactic coefficient?} We do not know. Pages 8--9 give an exact criterion for one proposed growth law. It requires a lower bound on a residual left unresolved by the leading exponent. Even infinitely sparse peaks suffice for a subsequence result.
+
+\note{The first two results illustrate mechanisms that matter at finite size. Neither implies the third. A nonconvex frontier can occur at tiny sizes, and an enormous exponent coefficient can occur on a smooth curve.}
+
+\sub{Scope and status}
+This working note follows \emph{The finite cost of a better exponent}, included as Part I. That note constructs artificial examples by counting and diagonalization. Here the resources are gates, transmitted bits and bilinear products, in separate models. Each minimum permits a different implementation at every size. This relaxation makes a lower bound stronger and makes upper bounds silent about the cost of finding the implementation.
+
+All logarithms have base two unless indicated. Proofs and finite checks are supplied for scrutiny. We make no claim of bibliographic priority or independent peer review.
+
+\topic{02}{A deadline that no price will buy}
+Use all sixteen two-input Boolean gates with free fan-out, constants and wires. A gate costs one and adds one to the maximum depth of its inputs. A lane uses independent input bits. Write $123$ for the OR of the first three bits. The same theorem holds with parity throughout.
+\[
+\begin{array}{cl}
+ A & 12,\ 123,\ 1234,\ 12345,\ 123456,\ 36,\ 1236\\
+ B & 12,\ 123,\ 1234,\ 12345
+\end{array}
+\]
+Take $2m$ lanes of A and $m$ of B. Arbitrary sharing and mixing are allowed.
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Depth cap & 3 & 4 & 5 or more\\\midrule
+Minimum gates & $21m$ & $20m$ & $18m$\\
+Lower convex envelope at 3, 4, 5 & $21m$ & $19.5m$ & $18m$\\\bottomrule
+\end{tabular}
+\end{center}
+At depth four the price $G+wD$ must have $w\le m$ to compete with depth three and $w\ge 2m$ to compete with depth five. Thus the middle point is Pareto optimal and unsupported. The gap is $m/2$ gates, or $1/40$ of the actual cost.
+
+\includegraphics[width=\linewidth]{evidence/frontiers.png}
+{\small\itshape Left, a fixed deadline. Right, the communication example on page 4. The chords allow averaging across jobs, which changes the resource constraint.}
+
+\sub{Construction}
+Serial prefixes suffice at depth five for A and four for B. In A also compute $36$ and $1236=12\star36$, where $\star$ denotes the chosen operation. To reach depth three, add the helper $45$ in each slow lane. Form $12345=123\star45$ and, in A, $123456=1236\star45$. Every merge here uses disjoint sets. Depth two cannot reach five inputs.
+
+\topic{03}{Why a shared helper cannot cheat}
+Select one designated gate for every required output. These $18m$ gates are distinct. Every other gate is a helper. We need to count helpers even if each encodes information about many lanes.
+
+\sub{Step 1. Which lanes must read a helper?}
+Suppose none of a lane's designated gates reads a helper directly. A foreign designated signal or raw bit cannot help produce a new local target. Fixing its lane would leave at most a unary function of one local signal. Distinct targets within a lane are neither copies nor complements.
+
+For OR, two available supports can only produce a new target by union. Nested supports give a chain of attainable bit pairs, on which a monotone Boolean answer is constant or a projection. For incomparable supports, the empty input and the two exclusive singleton inputs, followed by their union, force a monotone truth table. The AND choice cannot be a new OR, as the two exclusive singletons would both give zero but their union would give one. For parity the target must lie in the span of the two masks, since it vanishes on their common kernel. The only new mask is their symmetric difference.
+
+Closing the singleton masks under these rules, retaining only requested outputs, gives the following first appearances. This is also a small exhaustive check by pairs.
+\[
+\begin{array}{c|ccccc}
+\text{round}&1&2&3&4&5\\\hline
+ A&12,36&123,1236&1234&12345&123456\\
+ B&12&123&1234&12345&-
+\end{array}
+\]
+Thus at cap three every lane must read a helper, and at cap four all A lanes must.
+
+\sub{Step 2. Decode one independent bit per such lane}
+In each of the $s$ forced lanes choose a target gate reading a helper. Its other input is another helper, a constant, a raw bit or a designated output. Draw an arrow to the supplying forced lane in the latter two cases, including self-loops. Fix all unforced inputs. Outdegree is at most one, so directed cycles are disjoint.
+
+On each cycle some arrow reads a different signal from the selected target in its head lane, since otherwise the physical gates would cycle. In that head lane choose two assignments keeping the read signal fixed while flipping its selected target. This is possible by the unary observation above. Delete that arrow. In every other lane choose any pair flipping its target.
+
+The remaining graph is acyclic. Given the helper values, recover selected targets starting at sinks. Each recovered bit identifies its lane's assignment and hence every probe into it. All $2^s$ answer vectors occur, so at least $s$ helper bits are necessary. This proves the table. \hfill$\square$
+
+\topic{04}{A price can miss almost every bit}
+A database holds one independent bit for each $k$-subset of $m=2^d$ labels, where $2\le k\le m/4$ and $m\ge8$. A user wants all bits incident to one label. Allow any deterministic binary protocol tree with speaker determined by the transcript, unlimited interaction and local computation. Charge worst-case user and server bits separately. Put
+\[
+ D=\binom mk,\qquad g(r)=D-\binom{m-r}k .
+\]
+\textbf{Exact frontier.} With $a$ user bits, $0\le a\le d$, the minimum server cost is $F(a)=g(s)$ for $s=m/2^a$. Send the index of an equal-sized group and return every bit touching it. The strict decrease makes each point Pareto optimal.
+
+\sub{Why interaction cannot improve the answer}
+Each reachable leaf is a rectangle $S\times X$ of labels and databases, since every branch filters one side. Write $r=|S|$. The databases agree on $g(r)$ bits, so $|X|\le 2^{D-g(r)}$. With server budget $b$ there are at most $2^{a+b}$ leaves and at most $2^a$ for any fixed database. Thus, summing over leaves,
+\[
+ \sum |X|2^{g(r)}\le 2^{a+b+D},\quad
+ \sum |X|\le 2^{a+D},\quad \sum r|X|=m2^D .
+\]
+For $a\ge1$, $2^{g(r)}\ge(1+r-s)2^{g(s)}$. Below $s$ the right side is nonpositive. Above $s$, each step until saturation adds at least one bit, and $2^j\ge1+j$. At saturation the gain is $\binom{m-s}k\ge m/2\ge\log(1+m)$. Multiply by $|X|$ and sum. Since $1-s\le0$, the first sum is at least $2^{g(s)+a+D}$, giving $b\ge g(s)$. At $a=0$ the server must distinguish every database. \hfill$\square$
+
+\sub{A diverging ratio at a feasible point}
+Take $d=2^t$, $t\ge3$, $k=m/d$, $a=d-2t$. Now $s=d^2$. A random record misses the group with probability at most $(1-k/m)^s\le\exp(-d)$. The chord between budgets zero and $d$ bounds the lower convex envelope $F^{**}$ from above. Hence
+\[
+ F(a)\ge D(1-\exp(-d)),\qquad F^{**}(a)\le D(2t+1)/d .
+\]
+The ratio $F/F^{**}$ diverges. A mix of endpoint protocols can attain the chord across jobs with pooled budgets. A single request has to meet its own cap. For background see \href{https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/MILTERSEN/JOURNAL/final.pdf}{Miltersen, Nisan, Safra and Wigderson on asymmetric communication}.
+
+\topic{05}{What a finite spectrum should see}
+For a trilinear form $T$ on $A\times B\times C$, rank $R$ is the fewest products of three linear forms summing to $T$. Equivalently, charge only the bilinear products after treating the third leg as output coordinates. Write $T\le T'$ for restriction by three linear maps, $D_r$ for the $r$-term diagonal and $\oplus$ for direct sum.
+
+A normalized monotone additive under $\oplus$ bounds rank because $T\le D_{R(T)}$. Requiring exact tensor multiplicativity as well loses finite information. For example, $R(W)=3$ and $R(W^{\otimes2})=7$ over $\C$, so such a functional is at most $\sqrt7$ on $W$. We retain direct sums and relax multiplication.
+
+\sub{A test with three subspaces}
+Choose $U\subseteq A$, $V\subseteq B$, $Z\subseteq C$. A vector annihilates two spaces if its contraction vanishes everywhere on their product. Require
+\begin{enumerate}\setlength\itemsep{1pt}
+\item No nonzero $u\in U$ annihilates $B,C$.
+\item For every complement $A'$ of $U$, no nonzero $v\in V$ annihilates $A',C$.
+\item For every such $A'$ and every complement $B'$ of $V$, no nonzero $z\in Z$ annihilates $A',B'$.
+\item $T(U,V,Z)=0$.
+\end{enumerate}
+Let $S(T)$ be the largest sum of the three dimensions in this fixed leg order.
+
+\textbf{Rank bound.} In any decomposition the first-leg forms restricted to $U$ span its dual by (1). Choose a basis among them. Their common kernel is a complement $A'$ and kills those terms. By (2) the remaining second-leg forms similarly supply $\dim V$ terms to kill on a complement $B'$. By (3) at least $\dim Z$ terms survive. Thus $S(T)\le R(T)$. Taking $U$ full and $V=Z=0$ proves $S(D_r)=r$.
+
+\textbf{Restriction.} Push the three subspaces through the restricting maps. Conditions (1)--(3) force injectivity on each selected subspace. The preimage of any complement of the image of $U$ is a complement of $U$, by projecting onto that image. Likewise for $V$. Testing on these preimages proves the first three conditions upstairs, and (4) passes directly. Thus $S$ is monotone.
+
+Finite fields permit enumeration. Over $\C$ with algebraic input, the conditions on bases are first-order field formulas, so quantifier elimination decides them. The cost may be prohibitive.
+
+\topic{06}{What survives a batch?}
+\textbf{Superadditivity.} Sum two certificates. A complement of $U_1\oplus U_2$ may mix the jobs. Lift classes in $A_i/U_i$ through this global complement, taking zero class in the other component. The projections into $A_i$ give a complement there. The discarded coordinates belong to the other $U$. For condition (2) choose the third vector supported on job $i$. For (3) repeat the lift in the second leg. The foreign contribution now lies in the other $U,V,Z$, so (4) kills it. The local tests force every component to vanish. Conditions (1) and (4) follow directly. Consequently
+\[
+ R(T_1\oplus\cdots\oplus T_j)\ \ge\ S(T_1\oplus\cdots\oplus T_j)
+ \ \ge\ \sum_i S(T_i).
+\]
+\sub{A single additive upper bound on the witness}
+There exists one real functional $f$, normalized at $D_1$, monotone under restriction and additive on direct sums, with $S\le f\le R$ simultaneously. The construction is existential. We adapt the ordered-monoid separation method of \href{https://arxiv.org/abs/1504.03661}{Fritz, Theorem 8.24}.
+
+Take the compact product of intervals $[0,R(T)]$ over isomorphism classes of finite tensors over a fixed field. All desired constraints are closed. If inconsistent, a finite subsystem fails. Interval bounds have finite derivations from $0\le T\le D_{R(T)}$, normalization and additivity, so replace them by those derivations.
+
+Apply rational Farkas duality to this finite system. Modulo the additivity relations, the nonnegative combination of restriction differences and lower-bound variables must equal a multiple of $[D_1]$, with lower bounds strictly exceeding that multiple. Clearing denominators and collecting direct sums gives
+\[
+ n[D_1]=[B]-[A]+[V],\qquad A\le B,\qquad S(V)>n .
+\]
+Here superadditivity combines the lower bounds. Applying a flattening rank gives $n\ge0$. Equality in the group completion means that for some $Z$,
+$D_n\oplus A\oplus Z\simeq V\oplus B\oplus Z$. With $C=A\oplus Z$ we have $V\oplus C\le D_n\oplus C$. Reuse the same $C$ repeatedly. For every $j$,
+\[
+ jS(V)\le R(V^{\oplus j})\le jn+R(C),
+\]
+a contradiction for large $j$. \hfill$\square$
+
+\note{We have an explicit superadditive test and an additive functional dominating it. This leaves open whether the test itself is additive. We have no completeness theorem for deciding all finite restrictions.}
+
+\topic{07}{A certificate you can count by hand}
+Let $W=e_{100}+e_{010}+e_{001}$ in binary tensor coordinates. Group corresponding legs of its $k$th power. In the algebra with $x_i^2=0$ this form extracts the coefficient of $x_{[k]}$ in $fgh$. Its entries are one precisely on ordered partitions. Pairing a monomial with its complement identifies multiplication with subset convolution.
+
+Give variables positive integer weights. Let $P,Q$ contain subsets of weights below $a,b$ respectively, and $H$ all disjoint unions of a member of each. Take $U,V$ spanned by monomials outside $P,Q$ respectively, and $Z$ by complements of members of $H$. Then
+\[
+ R(W^{\otimes k})\ge S(W^{\otimes k})\ge 2^{k+1}-|P|-|Q|+|H|.
+\]
+The unit and complement pairing give (1). Any complement of $U$ lifts the unit to $1+u$ with $u$ nilpotent, hence invertible, giving (2). Choose one decomposition of each member of $H$. Lift its two monomials through arbitrary complements. Their product has the original monomial plus terms of strictly higher weight. On $H$ these rows are unit triangular, proving (3). Products from $U,V$ have weight at least $a+b$, above every member of $H$, proving (4).
+
+\sub{What the numbers count}
+For $k=4$ use weights $(1,1,3,3)$ and cuts $(3,4)$. There are four light subsets in $P$. Two heavy singletons join them in $Q$. The twelve sets in $H$ contain at most one heavy label. This gives $12+10+12=34$. For $k=5,6$ give one label weight three and the rest two, with cuts $(4,5)$.
+\begin{center}
+\begin{tabular}{crrrr}\toprule
+$k$ & Lower & Upper over $\C$ & Cheapest proper split$^{*}$ & $2^k$\\\midrule
+4 & 34 & 36 & 48 & 16\\
+5 & 72 & 86 & 102 or more & 32\\
+6 & 146 & 194 & 216 or more & 64\\\bottomrule
+\end{tabular}
+\end{center}
+{\small $^{*}$Multiply counts for two nonempty blocks without joint simplification. Minimize over splits using the bounds above and ranks $3,7,16$ for the first powers, see \href{https://arxiv.org/pdf/1504.05597}{Zuiddam, Theorem 12 and discussion}.}
+
+The upper bounds are finite lists of weighted cubes. The accompanying exact checks expand all symmetric coefficients against the partition tensor. Polarization over $\C$ makes these rank certificates. Thus joint construction strictly beats every literal split in these rows. Linear processing, memory and numerical precision are uncharged.
+
+\topic{08}{How to measure a galactic coefficient}
+Let $G(k)>0$ be an exact optimum, $B(k)>0$ a proposed baseline, and $x_k>0$ a scale tending to infinity. Define
+\[
+ y_k=\log(G(k)/B(k)),\qquad H(\delta)=\sup_k\frac{G(k)}{B(k)2^{\delta x_k}},
+ \qquad h(\delta)=\log H(\delta)=\sup_k(y_k-\delta x_k).
+\]
+Assume $h(\delta)$ finite for every $\delta>0$. This is a one-sided Legendre--Fenchel transform. The inverse infimum of the lines $h(\delta)+\delta x$ is a concave majorant of the data. Points below it can be invisible. This upper envelope differs from the lower convex envelope used for resource prices on pages 2--4.
+
+\sub{A sharp test, including sparse peaks}
+With $u_+=\max(u,0)$, in the extended nonnegative reals,
+\[
+ \boxed{\displaystyle\limsup_{\delta\downarrow0}\delta h(\delta)
+ =\frac14\left(\limsup_{k\to\infty}\frac{(y_k)_+}{\sqrt{x_k}}\right)^2 .}
+\]
+\textbf{Proof.} Call the inner limsup $L$. For finite $L$, eventually $y_k\le(L+\eta)\sqrt{x_k}$. Completing the square bounds $y_k-\delta x_k$ by $(L+\eta)^2/(4\delta)$. Finitely many exceptions contribute at most a fixed upper bound, which disappears after multiplying by $\delta$. Send $\eta$ to zero.
+
+For $L>0$ choose a subsequence of positive peaks approaching the limsup and take $\delta_k=y_k/(2x_k)$. Finiteness of every $h(\delta)$ implies $\limsup y_k/x_k\le0$, so $\delta_k\to0$. At these prices $\delta_k h(\delta_k)\ge y_k^2/(4x_k)$. This includes $L=\infty$. When $L=0$ any fixed index gives a lower limit at least zero. \hfill$\square$
+
+\sub{What follows and what doesn't}
+A positive $L$ forces $H(\delta)\ge 2^{c/\delta}$ along a sequence for every $0<c<L^2/4$. A bound for \emph{every} sufficiently small $\delta$ needs more. If $x_{k+1}/x_k\to1$ and $y_k\sim L\sqrt{x_k}$ with $0<L<\infty$, choose $x_k\sim(L/2\delta)^2$ to get $h(\delta)\sim L^2/(4\delta)$.
+
+This price concerns a guarantee across all sizes. A single optimal family can realize the whole curve. No change of algorithm, setup expense or physical crossover follows from the identity.
+
+\topic{09}{The Fourier question}
+Consider exact cyclic Fourier transforms of length $N=2^k$ over $\C$, $k\ge2$. A binary gate computes $au+bv$ with arbitrary complex constants and free reuse. An output may scale one available value. Write $G(k)$ for the minimum gate count. Theorem 1.1 of \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{OpenAI, \emph{The logarithmic exponent of finite Fourier transforms}} (24 November 2026) gives, in this specialization,
+\[
+ c\,2^k\sqrt k\le G(k)\le C_\delta\,2^k k^{1/2+\delta}\qquad(\delta>0).
+\]
+We use this preprint as a premise. Its theorem statement permits several different answers to the finite question.
+
+\sub{Choose the exponent that actually changed}
+The classical radix-two construction uses at most $Nk$ gates. Against $N^{1+\e}$ it already gives a coefficient at most $\sup_{k>0}k2^{-\e k}=1/(\mathrm e\,\e\ln 2)$. The interesting price here is for the exponent of $\log N$. Use $B(k)=2^k\sqrt k$ and $x_k=\log k$ on page 8. Write $r(k)=G(k)/B(k)$.
+
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Hypothesis on the optimum & Consequence as $\delta\downarrow0$\\\midrule
+$r(k)=O(1)$ & $H(\delta)$ stays bounded\\
+$r(k)=\Theta((\log k)^p)$, fixed $p>0$ & $H(\delta)=\Theta(\delta^{-p})$\\
+$\log r(k)\sim c\sqrt{\log k}$, $c>0$ & $\log H(\delta)\sim c^2/(4\delta)$\\\bottomrule
+\end{tabular}
+\end{center}
+The middle row maximizes $x^p2^{-\delta x}$ near $p/(\delta\ln2)$. In the last row the witnessing scale is $\log\log N\sim c^2/(4\delta^2)$. Even $c=1$ and $\delta=0.01$ in the idealized exact curve give $2^{25}$ for the coefficient and $2^{2^{2500}}$ for the length. These are hypothetical scales, never a prediction of when an FFT implementation wins.
+
+\sub{A concrete research target}
+Prove or refute a positive limsup of $\log r(k)/\sqrt{\log k}$. An upper bound $r(k)\le 2^{o(\sqrt{\log k})}$ would rule out this particular galactic law. A matching obstruction must apply to every circuit at qualifying lengths. A costly step in a published construction alone gives neither conclusion.
+
+{\small\itshape Reproduction. Run \texttt{sh evidence/check.sh} in the source bundle with Python 3.10+ and assertions enabled. The folder contains the detailed identities, proof supplements and a saved transcript. Finite checks do not mechanize the general theorems.}
+\end{document}

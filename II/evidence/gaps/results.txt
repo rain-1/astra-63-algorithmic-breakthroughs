@@ -1,0 +1,3 @@
+or_ both local designs and full zero-helper layer checks passed
+xor both local designs and full zero-helper layer checks passed
+4,950 positive-gap pairs passed

@@ -1,0 +1,94 @@
+198 quotient labels, 854628 subspaces, 8334 with >=7 candidates, 36 solutions
+Counter({16: 24, 15: 8, 18: 4})
+49 156 127 [(32896,), (32896,), (32896,)]
+50 148 63 [(32896,), (32896,), (34816,)]
+51 139 31 [(32896, 2560), (34944,), (34816,)]
+52 130 15 [(32896, 34944), (34944,), (34816, 160)]
+53 120 7 [(34944,), (34944,), (34944,)]
+54 110 3 [(), (), (8746,)]
+55 99 1 [(), (), ()]
+56 88 255 [(), (), ()]
+57 89 127 [(), (), ()]
+58 86 63 [(), (), ()]
+59 83 31 [(), (), ()]
+60 76 15 [(), (), ()]
+61 73 7 [(), (), ()]
+62 66 3 [(), (), ()]
+63 59 1 [(), (), ()]
+64 48 0 [(), (), ()]
+mm2-7.json {'AND': 7, 'XOR': 15} depth 6 OK
+mm2-8.json {'AND': 8, 'XOR': 4} depth 2 OK
+mm4-49.json {'AND': 49, 'XOR': 156} depth 15 OK
+mm4-50.json {'AND': 50, 'XOR': 148} depth 13 OK
+mm4-51.json {'AND': 51, 'XOR': 139} depth 14 OK
+mm4-52.json {'AND': 52, 'XOR': 130} depth 16 OK
+mm4-53.json {'AND': 53, 'XOR': 120} depth 13 OK
+mm4-54.json {'AND': 54, 'XOR': 110} depth 10 OK
+mm4-55.json {'AND': 55, 'XOR': 99} depth 7 OK
+mm4-56.json {'AND': 56, 'XOR': 88} depth 7 OK
+mm4-57.json {'AND': 57, 'XOR': 89} depth 8 OK
+mm4-58.json {'AND': 58, 'XOR': 86} depth 8 OK
+mm4-59.json {'AND': 59, 'XOR': 83} depth 8 OK
+mm4-60.json {'AND': 60, 'XOR': 76} depth 7 OK
+mm4-61.json {'AND': 61, 'XOR': 73} depth 8 OK
+mm4-62.json {'AND': 62, 'XOR': 66} depth 8 OK
+mm4-63.json {'AND': 63, 'XOR': 59} depth 8 OK
+mm4-64.json {'AND': 64, 'XOR': 48} depth 4 OK
+All 16 regenerated counts agree with the duality input.
+AND cap, XOR minimum, dual, gap
+49 156 156 0
+50 148 1024/7 12/7
+51 139 956/7 17/7
+52 130 888/7 22/7
+53 120 820/7 20/7
+54 110 752/7 18/7
+55 99 684/7 9/7
+56 88 88 0
+57 88 83 5
+58 86 78 8
+59 83 73 10
+60 76 68 8
+61 73 63 10
+62 66 58 8
+63 59 53 6
+64 48 48 0
+worst 10
+breaks [Fraction(5, 1), Fraction(68, 7)]
+batch 1 max mean gap 10
+batch 2 max mean gap 4
+batch 4 max mean gap 2
+batch 7 max mean gap 10/7
+batch 8 max mean gap 11/28
+batch 14 max mean gap 4/7
+batch 28 max mean gap 2/7
+batch 56 max mean gap 0
+first exact {49: 1, 56: 1, 64: 1, 60: 2, 58: 4, 62: 4, 50: 7, 51: 7, 52: 7, 53: 7, 54: 7, 55: 7, 57: 8, 59: 8, 61: 8, 63: 8}
+0.2  6  16  1.8062 log10 entries
+0.1  14  46  4.2144 log10 entries
+0.05  31  119  9.3319 log10 entries
+0.02  80  379  24.0824 log10 entries
+0.01  159  879  47.8638 log10 entries
+0.005  317  1993  95.4265 log10 entries
+0.001  1585  12625  477.1325 log10 entries
+1 3 3 4
+2 7 8 13
+3 15 20 28
+4 33 48 65
+5 68 112 146
+6 141 256 320
+7 297 576 691
+8 601 1280 1432
+9 1230 2816 3022
+q, recursive k lower, gates lower, direct k lower, gates lower, direct k sufficient: 5 6 320 14 111636 68
+q, recursive k lower, gates lower, direct k lower, gates lower, direct k sufficient: 10 14 111636 30 8298438980 160
+q, recursive k lower, gates lower, direct k lower, gates lower, direct k sufficient: 20 31 16667350339 60 9184804391995964039 368
+q, recursive k lower, gates lower, direct k lower, gates lower, direct k sufficient: 50 80 9659887658836199452511644 150 11417788549363668255334324886243995347325360481 1073
+q, recursive k lower, gates lower, direct k lower, gates lower, direct k sufficient: 100 159 5845948770505202057954390013423581841446892169981 300 16296287770012624130884333551983182160333405678837583954539350364747892041334426448867237763 2376
+q, recursive k lower, gates lower, direct k lower, gates lower, direct k sufficient: 200 317 2135987033923393237516205696420853029706043569312334398089656960999116705757143551232595901960023 600 33196124551047941190891296311661066222462429339162369586439060424277996827002756560748104216125412424853234629219288022988893419098883366813656714474994928597728457884277421211764539 5203
+1364 basis pairs and 45 dense pairs passed
+10 60 73
+20 144 159
+50 440 459
+100 997 1018
+200 2224 2247
+1000 13747 13776

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does the faster algorithm get here?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#172938;font:clamp(18px,2.1vw,21px)/1.63 Georgia,serif}main{max-width:740px;width:90%;margin:0 auto;padding:6vh 0 10vh}header{border-top:5px solid;padding-top:15px}aside,footer,figcaption,.label{font:600 14px/1.55 Arial,sans-serif}aside{display:flex;justify-content:space-between;color:#924324;letter-spacing:.09em;text-transform:uppercase}h1,h2,blockquote{line-height:1.07;letter-spacing:-.045em}h1{font-size:clamp(46px,7.6vw,82px);margin:.55em 0 .4em}h2{font-size:1.75em;margin:1.6em 0 .6em}p{margin:.95em 0}header p{font:1.14em/1.44 Georgia;color:#43515d}a{color:#124e98;text-underline-offset:.15em}pre{font: .83em/1.6 monospace;color:#fffaf2;background:#172938;padding:1.1em;overflow:auto}blockquote{border-left:4px solid #ba502a;margin:1.3em 0;padding:.2em 0 .2em .85em;font-size:1.45em;line-height:1.24;letter-spacing:-.025em}figure{margin:1.8em 0;padding:1.1em 0;border-block:1px solid #bac4c5}figcaption{color:#465969;font-weight:400;margin-top:10px}svg{width:100%;display:block}footer{margin-top:3em;padding-top:1em;border-top:2px solid;font-weight:400}sup,sub{font-size:.72em;line-height:0}.label{color:#924324;letter-spacing:.07em} @media(max-width:480px){pre{font-size:3.4vw;padding:.85em}}@media print{body{font-size:12pt;background:white}main{width:100%;padding:0}figure,pre,blockquote{break-inside:avoid}h2{break-after:avoid}pre{color:black;border:1px solid}}
+</style>
+<main><header><aside><span>Finite computation</span><span>17 Dec 2026</span></aside>
+<h1>When does the faster algorithm get here?</h1>
+<p>I want to know whether a familiar problem can force a better exponent to come with an astronomical price. A three-line program changed my mind about what it would take to prove it.</p></header>
+<pre>def solve(x):
+    algorithm = generate_algorithm(k)
+    return algorithm(x)</pre>
+<p>We were talking about algorithms that get a little faster every time you make their code a great deal bigger. Then my collaborator wrote those three lines. I had been counting the length of the wrong program.</p>
+<p>Suppose the generated algorithm occupies a trillion pages. If a short program prints those pages, how long is the algorithm? If I’m counting the bits I have to send you, the short program wins. If you need an answer before lunch, you may have a strong opinion about the time spent printing.</p>
+<p>Now fix <i>k</i> and let the input grow. The entire printing operation becomes a constant. You could spend the lifetime of a star getting ready to read the first input and still have a perfectly good asymptotic theorem.</p>
+<p>I think the interesting question is whether the star ever <em>has</em> to die.</p>
+
+<h2>Give the algorithm every advantage</h2>
+<p>Take a problem you care about. For each input length, let an impossibly clever engineer hand you the smallest correct circuit for that length. Give the engineer unlimited design time. Allow a completely different idea at the next length. Count the gates in the circuit you receive.</p>
+<p>This is a remarkably generous deal. It even disposes of the generator objection for one specific question. We’re counting the hardware that has to be there when the computation runs. A hardwired lookup table has to implement the selection of its answers. If the engineer can compress that machinery into a handful of gates, good. That’s a discovery.</p>
+<p>Call the resulting minimum <i>G(n)</i>. Suppose someone offers a bound of <i>C n<sup>α</sup></i> gates at every length. The smallest honest <i>C</i> is the largest ratio of the actual minimum to the proposed curve, taking a supremum if necessary.</p>
+<blockquote>How much higher do I have to lift the whole curve when I make its slope a little shallower?</blockquote>
+<p>That is a question about the problem itself, once we agree on what a gate does. It also contains a trap. Imagine the very same optimal circuits under every curve. As the slope changes, the point that pushes hardest against the curve moves. The coefficient can explode without a single engineer changing a single gate.</p>
+<p>We can make that happen in an artificial example. By walking through truth tables one changed answer at a time, we can find Boolean functions whose minimum gate counts track <i>n</i> times 2 raised to the square root of log₂&nbsp;<i>n</i>, within a bounded factor. A bound with exponent 1&nbsp;+&nbsp;ε then needs a coefficient within a fixed factor of 2<sup>1/(4ε)</sup>. Set ε to one ten-thousandth and you get roughly 2<sup>2500</sup>.</p>
+<p>It’s a satisfying calculation. I wouldn’t call it evidence that a faster program will take longer to start. It tells us how badly a power law can fit even the best possible hardware.</p>
+
+<h2>The circuit a price list can’t find</h2>
+<p>Here’s the result that most surprised me. Take a small circuit that reports running ORs of input bits, with a couple of extra combinations requested in some groups. Repeat the workload a hundred times. Let the designer use any two-input Boolean gate and share any intermediate calculation across groups.</p>
+<p>You need the answer in four gate delays. The exact minimum is 2,000 gates. Now try to persuade a design tool to build that circuit by giving it a price per gate and a penalty per layer of delay.</p>
+<figure>
+<svg viewBox="0 0 590 310" role="img" aria-label="At 3 layers the optimum is 2100 gates, at 4 it is 2000 and at 5 it is 1800. The chord at 4 is 1950.">
+<g font-family="Arial,sans-serif" font-size="17" fill="#172938">
+<text x="28" y="23" font-weight="bold">Minimum gates</text>
+<path d="M80 62H514M80 126H514M80 158H514M80 254H514" stroke="#dedcd4" fill="none"/>
+<path d="M80 62L514 254" stroke="#ad4a24" stroke-width="2.6" stroke-dasharray="7 6"/>
+<path d="M80 62L297 126L514 254" fill="none" stroke="#134c99" stroke-width="3.5"/>
+<path d="M297 126V158" stroke="#ad4a24" stroke-width="4"/>
+<g fill="#134c99"><circle cx="80" cy="62" r="7"/><circle cx="297" cy="126" r="7"/><circle cx="514" cy="254" r="7"/></g>
+<g font-weight="bold"><text x="80" y="49" text-anchor="middle">2,100</text><text x="297" y="108" text-anchor="middle">2,000</text><text x="518" y="234" text-anchor="middle">1,800</text></g>
+<text x="282" y="180" text-anchor="end" fill="#923c1c">1,950 on the chord</text>
+<g text-anchor="middle"><text x="80" y="281">3</text><text x="297" y="281">4</text><text x="514" y="281">5</text><text x="297" y="306" font-weight="bold">Maximum depth</text></g></g></svg>
+<figcaption>The blue dots are exact optima. Mixing the two endpoint designs gives an average of 1,950 gates and four layers. Half the jobs arrive late.</figcaption></figure>
+<p>To choose four layers over three, the tool must value a layer at no more than 100 gates. To choose four over five, it must value one at least as much as 200 gates. There’s no such price.</p>
+<p>What took work was proving that some clever shared wire couldn’t bring the middle point down. The proof gives each group a choice between two inputs. If too few helper wires existed, two different sets of choices would produce the same helper bits. Yet you can reconstruct every choice from those bits. Even a wire carrying a fiendishly clever mixture of a hundred groups can still carry only one bit.</p>
+<p>This is where I’d be careful with my own enthusiasm for the Legendre–Fenchel transform. It answers the pricing question beautifully. Ask it to recover every feasible deadline and it throws away exactly the circuit we wanted. In a separate example involving requests to a database, the fraction of the true communication cost that disappears can approach 100%.</p>
+
+<h2>Where I’d look for a real example</h2>
+<p>I’d start with subset convolution. Imagine a set of jobs and two contractors. Each gives you a number for every bundle of jobs. For each bundle, split it between them in every possible way, multiply the two numbers for each split, and add the products. You want the answers for all bundles at once.</p>
+<p>With four jobs, each contractor hands over sixteen numbers. If we count only multiplications between linear combinations of the two lists, we can do the whole thing in 36 products over the complex numbers. We can prove that 33 won’t do. I don’t know whether the answer is 34, 35 or 36.</p>
+<p>Here’s why I care about those two missing products. Build the algorithm by cutting the four jobs into two nonempty blocks and multiplying the costs of their optimal formulas. The cheapest such split costs 48. An explicit joint formula beats every one of those splits. There’s useful structure in the whole that the most obvious way of composing optimal parts fails to exploit.</p>
+<p>We also found a way to certify the lower bound of 34 that survives doing many independent orders together, even if the algorithm mixes them. That’s what I want from a finite counterpart to Strassen’s asymptotic spectrum. I want a quantity I can calculate on a small example and trust after somebody reorganizes the entire computation. We have one such test. It counts products and leaves additions free. It’s a long way from a theory of the time a machine will take.</p>
+
+<h2>The Fourier bet</h2>
+<p>The <a href="https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf">November Fourier preprint</a> gives us an unusually precise place to look. Consider lengths <i>N</i> that are powers of two. A gate forms a weighted sum of two values with arbitrary complex coefficients. In that exact arithmetic model, the paper puts the optimum between a constant times <i>N</i>√(log₂&nbsp;<i>N</i>) and that same scale times any positive power of log₂&nbsp;<i>N</i>, with a coefficient that can depend on the power.</p>
+<p>Divide the best possible gate count by <i>N</i>√(log₂&nbsp;<i>N</i>). What’s left? It could stay bounded. It could grow like log₂&nbsp;log₂&nbsp;<i>N</i>. Or it could grow much faster while still fitting the stated theorem.</p>
+<p>Here’s an experiment on paper. Put <i>x</i> equal to log₂&nbsp;log₂&nbsp;<i>N</i>. Suppose the leftover factor were exactly 2<sup>√x</sup>. Allow an extra 0.01 in the exponent of the logarithm. The price in bits of the coefficient is the largest value of √<i>x</i> − 0.01<i>x</i>. That happens at <i>x</i> = 2,500 and gives 25.</p>
+<p>So the coefficient is about 33 million. And the transform length responsible for it is <strong>two raised to the power of two raised to the power of 2,500</strong>.</p>
+<p>That’s an invented curve. I chose it because it separates two things I used to lump together under “galactic”. One is the size of the coefficient. The other is the size of the input that forces you to pay it. Neither tells you when two implementations cross over.</p>
+<p>The useful part is that we can reverse the calculation. Even if the true cost jumps around, an exponential price in the reciprocal exponent gap along a sequence is equivalent to sufficiently high peaks in the leftover cost. The note gives the exact threshold. A good enough upper bound could rule that story out for Fourier transforms. I’d be delighted by that result too.</p>
+
+<h2>What I would count as success</h2>
+<p>My bet is that we’ll first understand this in a problem where we can point to the operations that disappear when we solve a bigger block jointly. Subset convolution gives us something to hold on to. I’d try to prove how large a block must be to obtain a specified saving, then try very hard to break the proof with a circuit that has no visible blocks.</p>
+<p>There’s a more demanding question behind that one. Suppose I insist that a fast algorithm also handle all inputs up to a million bits cheaply. Why can’t it just run the old algorithm on those sizes and switch later? For ordinary asymptotic time, it can. To make that question meaningful I have to specify what the two implementations share, how much code and memory they occupy, or how long the user waits from a cold start. I want the cost of the switch in the model.</p>
+<p>So when the next beautiful exponent arrives, I’ll want to see two things beside it. Show me the smallest instance where the new idea actually saves work. Then show me a size where <em>every</em> way of doing the job still has to pay. The distance between those two pieces of evidence is where I’d spend the next year.</p>
+<footer><span class="label">RESEARCH NOTE &nbsp; / &nbsp; WORKING DRAFT</span><p>The companion paper <i>When does a better exponent cost more?</i> gives the proofs, model definitions and Fourier criterion. Part I gives the constructed Boolean family. For the small tensor ranks see <a href="https://arxiv.org/abs/1504.05597">Zuiddam</a>. The Fourier example with 33 million is hypothetical. These investigations have not been independently peer reviewed.</p></footer>
+</main></html>

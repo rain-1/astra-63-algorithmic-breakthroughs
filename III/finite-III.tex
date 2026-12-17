@@ -1,0 +1,241 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,newpxtext,newpxmath,sourcesanspro,microtype,graphicx,booktabs,tikz,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{102438}\definecolor{blue}{HTML}{144CCA}\definecolor{rust}{HTML}{A13A17}\definecolor{ice}{HTML}{EAF1FC}
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,pdftitle={What one more multiplication buys}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries THE PRICE OF A GATE}\fancyhead[R]{\sffamily\small FINITE COMPUTATION  III}\fancyfoot[L]{\sffamily\small Research note \enspace / \enspace 17 December 2026}\fancyfoot[R]{\sffamily\bfseries\thepage}
+\setlength{\parskip}{6pt}\setlength{\parindent}{0pt}\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\topic}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}{\sffamily\bfseries\color{blue} #1\enspace /\par}\vspace{1mm}{\sffamily\bfseries\fontsize{24}{27}\selectfont #2\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{blue}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{\sffamily #1}}\par\endgroup}
+\newcommand{\e}{\varepsilon}\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}
+\renewcommand{\arraystretch}{1.2}\raggedbottom
+\begin{document}\color{navy}
+\newcommand{\op}{\operatorname{op}}\newcommand{\diag}{\operatorname{diag}}
+\topic{01}{What one more multiplication buys}
+{\sffamily\large Part III \quad / \quad The finite cost of subset convolution}
+
+At an error tolerance of $10^{-10}$, every four-product formula for subset convolution on two elements needs terms whose combined magnitude exceeds $9{,}999{,}700{,}000$. A five-product formula brings that figure below $100{,}020{,}000$. As the tolerance tightens, the advantage grows without bound.
+
+The two formulas compute the same four outputs to the same tolerance. The difference is how much cancellation they require. We measure the sum of the Euclidean sizes of their rank-one terms, called \emph{mass} below. The graph shows what is known about its growth as the allowed error $\delta$ tends to zero.
+
+\begin{center}
+\begin{tikzpicture}[x=3.25cm,y=3.9cm,font=\sffamily\small]
+\foreach \y/\lab in {0/0,0.3333/{1/3},0.8/{4/5},1/1}{
+\draw[navy!15](-.2,\y)--(3.2,\y);
+\node[left] at (-.22,\y){$\lab$};}
+\foreach \x/\lab in {0/4,1/5,2/6,3/7}{\node[below] at (\x,-.03){\lab};}
+\draw[line width=7pt,blue!25](1,.3333)--(1,.8);
+\draw[line width=7pt,blue!25](2,0)--(2,.8);
+\foreach \x/\y in {1/.3333,1/.8,2/.8,2/0}{\draw[blue,thick](\x-.065,\y)--(\x+.065,\y);}
+\fill[blue](0,1) circle(3pt);\fill[blue](3,0) circle(3pt);
+\node[above right,blue] at (0,1){Four products force exponent one};
+\node[above,blue] at (1,.83){Five};
+\node[above,blue] at (2,.83){Six};
+\node[above left,blue] at (3,.03){Exact};
+\node at (1.5,-.24){Products allowed};
+\end{tikzpicture}
+\end{center}
+{\small\itshape Vertical axis, exponent of mass in $1/\delta$. Dots are known values. Bars are bounds on the optimum, with no assertion that every intermediate value occurs.}
+
+\sub{What the three papers establish}
+Part I constructs problems where better exponents have a large finite price. Part II studies when linear prices miss feasible designs and how joint tensor formulas beat fixed splits. Here we ask which costs are unavoidable for a familiar problem even when the algorithm can mix all coordinates.
+
+Pages 2--3 separate exact gates from limiting constructions. Pages 4--5 prove the minimum-product law and give the five-product formula. Pages 6--7 derive a lower bound for arbitrary powers with one surplus product. Page 8 records the unresolved questions and verification status.
+
+\note{Working research, 17 December 2026. The finite identities have been checked by exact arithmetic. The general proofs, in particular the one-surplus argument, have not undergone independent peer review. We make no priority claim.}
+
+\topic{02}{A gate price across all sizes}
+Let $N=2^k$. A bundle $A$ is a subset of $[k]$. Given two lists indexed by bundles, compute every output
+\[
+ T(f,g)_S=\sum_{A\subseteq S} f_A g_{S\setminus A}.
+\]
+This is multiplication in $\C[x_1,\ldots,x_k]/(x_1^2,\ldots,x_k^2)$ in the subset basis. Complement the output label. The three labels now form an ordered partition of $[k]$. Each element occurs on exactly one leg, so the tensor is $W^{\otimes k}$ with corresponding legs grouped, where $W=e_{100}+e_{010}+e_{001}$.
+
+\sub{Allow every size its own circuit}
+Let $G_J(k)$ be the minimum number of binary weighted sums and products for $J$ independent instances over $\C$. Constants, fan-out and output scalings are free. All inputs may mix. Put
+\[
+ C_J(\e)=\sup_{k\ge1}\frac{G_J(k)}{J2^{(1+\e)k}}.
+\]
+The all-size bound follows from the Fourier estimates and the explicit calculation in the gate supplement. For $0<\e\le1/4$ and any fixed $\eta>0$,
+\[
+ \frac{2^{-19}}{\sqrt\e}\le C_J(\e)\le O_\eta(\e^{-1-\eta}).
+\]
+\textbf{Reduction.} Set every second array to all ones. The map on the first arrays is subset zeta. Taking differentials costs at most one weighted sum per original gate. Complementing both labels gives the transpose. Two copies with a diagonal scaling between them implement Walsh by taking powers of
+\[
+ \begin{pmatrix}1&0\\1&1\end{pmatrix}
+ \begin{pmatrix}1&0\\0&-2\end{pmatrix}
+ \begin{pmatrix}1&1\\0&1\end{pmatrix}
+ =\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\]
+This is \href{https://doi.org/10.5281/zenodo.24544731}{Zhao's Proposition 5.2} applied to a batch. The supplement derives $G_J(k)\ge 2^{-18}JN\sqrt k$ from the batched Fourier proof. Take $k=\lceil1/(2\e)\rceil$, so $\sqrt{\e k}\,2^{-\e k}\ge1/2$. For the upper bound, Zhao's Theorem 5.1 gives $O_\eta(JNk^{1+\eta})$. Maximize $x^{1+\eta}2^{-\e x}$ over $x>0$.
+
+\sub{A distinction that changes the conclusion}
+The best coefficient diverges, yet a polynomial in $1/\e$ suffices. This excludes a necessary $2^{c/\e}$ coefficient for this gate measure. It says nothing about the cost of a reusable block, generating code, or waiting for a particular implementation to win.
+
+\topic{03}{What a limit forgets}
+Change the multiplication rule from $x_i^2=0$ to $x_i^2=t$ for $0<t<1$. The resulting operation on basis inputs is
+\[
+ T_t(e_A,e_B)=t^{|A\cap B|}e_{A\triangle B}.
+\]
+Write $z=\sqrt t$ and $D_z e_A=z^{|A|}e_A$. The identity
+$|A|+|B|-|A\triangle B|=2|A\cap B|$ gives a formula for both variable inputs at once,
+\[
+ T_t(f,g)=D_z^{-1}\big((D_zf)*_{\rm XOR}(D_zg)\big).
+\]
+At any positive $t$, three Walsh transforms and $N$ pointwise products suffice. As $t$ tends to zero the tensors approach subset convolution, but the inverse scaling on the full-set coordinate grows as $t^{-k/2}$.
+
+\sub{A barrier to ruling out cheap circuits}
+Let $B_k$ be the smallest gate budget for which $T$ belongs to the coefficientwise closure of bilinear maps computed within budget. The construction and the \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf}{Fourier preprint, Theorem 1.1}, give $B_k=O_\eta(N k^{1/2+\eta})$. The reduction on page 2 also works along an approximating sequence. Its linear matrices converge to zeta, so composing with their complemented copies converges to Walsh. The robust lower bound of the same paper, with both error budgets zero, yields
+\[
+ \boxed{B_k=N k^{1/2+o(1)}.}
+\]
+Any closed necessary condition for size $s$ accepts every limit of size-$s$ computations. Such a test by itself cannot prove an exact lower bound of order $Nk^{1/2+c}$ for fixed $c>0$. This includes the closed price bounds in \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{Euclidean geometry in the asymptotic spectrum of tensors, Lemma 2.1}.
+
+\sub{Keep track of the terms}
+From here on, linear operations are free. For $S(f,g)=\sum_{j=1}^r a_j(f)b_j(g)c_j$, define
+\[
+ M=\sum_j\|a_j\|_2\|b_j\|_2\|c_j\|_2,\qquad
+ d(S,T)=\max_A\|S(e_A,\cdot)-T(e_A,\cdot)\|_{\op}.
+\]
+Use the Euclidean operator norm. Let $m_{k,r}(\delta)$ be the infimum of mass for at most $r$ terms and $d\le\delta$. Mass is unchanged by moving a scalar between factors of one term. It depends on the chosen coordinates. It gives no universal conversion to bits of precision, memory or physical time.
+
+\topic{04}{The price of using exactly N products}
+The empty-set slice $S_0$ is within $\delta<1$ of the identity, so at least $N$ terms are needed. Write $S_A=S(e_A,\cdot)$, $q=(1+\delta)/(1-\delta)$ and $[x]_+=\max(x,0)$. Then
+\[
+ (1-\delta)[2-q^k]_+(1-\sqrt\delta)^k
+ \le \delta^{k/2}m_{k,N}(\delta)\le (1+\delta)^{3k/2}.
+\]
+Thus $m_{k,N}(\delta)\sim\delta^{-k/2}$ as $\delta\downarrow0$ for fixed $k$.
+
+\sub{Why all minimal formulas have to pay}
+Let $C$ have columns $c_j$ and $B$ rows $b_j$. Put $a_{j,A}=a_j(e_A)$. Since $S_0=C\diag(a_{j,\varnothing})B$ is invertible, so are both square factors. Thus
+\[
+ X_i=S_{\{i\}}S_0^{-1}=C\diag(\lambda_{ij})C^{-1},
+ \qquad \lambda_{ij}=a_{j,\{i\}}/a_{j,\varnothing}.
+\]
+The same basis diagonalizes every $X_i$. Exact multiplication by $x_i$ gives an operator $U_i$ with $U_i^2=0$ and norm one. For each eigenvalue take a unit vector $v$ satisfying $S_{\{i\}}v=\lambda S_0v$. Then $\|(U_i-\lambda I)v\|\le\delta(1+|\lambda|)$. Multiply by $U_i+\lambda I$ to get
+\[
+ |\lambda|^2\le\delta(1+|\lambda|)^2,\qquad
+ |\lambda|\le\rho=\sqrt\delta/(1-\sqrt\delta).
+\]
+Now $\|X_i\|\le q$ and $\|X_i-U_i\|\le q-1$. Telescoping the product gives an error at most $q^k-1$. The exact product sends the empty-set vector to the full-set vector with norm one. Consequently
+\[
+ (1-\delta)[2-q^k]_+\le\|(X_1\cdots X_k)S_0\|
+ =\Big\|\sum_j\Big(\prod_i\lambda_{ij}\Big)a_{j,\varnothing}c_j b_j\Big\|
+ \le\rho^k M.
+\]
+
+\sub{Why the bound is sharp}
+Take $T_\delta$ from page 3. Each error slice is a weighted permutation with largest weight at most $\delta$, attained on an intersection of size one. For every sign vector $\sigma$, Walsh inversion uses two forms with entries $z^{|A|}\prod_{i\in A}\sigma_i$ and an output vector with entries $N^{-1}z^{-|A|}\prod_{i\in A}\sigma_i$. Summing their norm products gives $(1+\delta)^k(1+\delta^{-1})^{k/2}$, as claimed. \hfill$\square$
+
+\topic{05}{The fifth multiplication}
+Take $k=2$, label the subsets by $0,1,2,3$ in binary order and complement the output. Write $\operatorname{orb}(abc)$ for the sum over distinct permutations of $e_a\otimes e_b\otimes e_c$. Then $T=\operatorname{orb}(003)+\operatorname{orb}(012)$.
+
+\sub{A five-term identity}
+Let $z=\delta^{1/5}$. For each fifth root of unity $u$ put
+\[
+ v_u=e_0+z^3u e_1+zu^2 e_2+z^4u^3 e_3.
+\]
+Then
+\[
+ \boxed{\frac1{5z^4}\sum_{u^5=1}u^{-3}v_u^{\otimes3}
+ =T+\delta\big(e_{111}+\operatorname{orb}(233)\big).}
+\]
+The root sum retains precisely the triples whose labels add to $3$ modulo five. Reading the powers of $z$ from the four coordinates gives
+\begin{center}
+\begin{tabular}{crrc}\toprule
+Pattern & Entries & Degree & Coefficient after division\\\midrule
+003 & 3 & 4 & 1\\
+012 & 6 & 4 & 1\\
+111 & 1 & 9 & $\delta$\\
+233 & 3 & 9 & $\delta$\\\bottomrule
+\end{tabular}
+\end{center}
+Every nonzero first-index error slice is a partial permutation times $\delta$. The error is exactly $\delta$ and the mass is
+\[
+ \delta^{-4/5}(1+\delta^{2/5}+\delta^{6/5}+\delta^{8/5})^{3/2}.
+\]
+Relative to the best four-term formula, this tends to zero as $O(\delta^{1/5})$.
+
+\sub{Why those particular weights?}
+Give the singleton coordinates powers $a,b$ of $\delta$ and the empty set weight zero. Equal target degrees force the full set to have weight $a+b$. The errors require $2a-b\ge1$ and $a+2b\ge1$. Weighting the inequalities by $1/5$ and $3/5$ gives $a+b\ge4/5$. Equality holds at $(3/5,1/5)$. This proves optimality within this filter only.
+
+\note{The obvious nine-term extension fails. Give the bits labels $1,2,4$ modulo nine and weights $7,5,1$. The unwanted triple $(4,6,6)$ has the same residue and weight as the desired triple $(0,0,7)$. It survives with coefficient one.}
+
+\topic{06}{One extra dimension}
+\textbf{Claim.} At fixed $k\ge2$, $m_{k,N+1}(\delta)=\Omega_k(\delta^{-(k-1)/3})$. We give the working argument in detail. All implicit constants may depend on $k$, uniformly over the decompositions. Page 4 handles formulas with fewer terms.
+
+\sub{A uniformly invertible slice}
+Use $S(x)=S(x,\cdot)$ and let $L_x$ denote exact multiplication by $x$. Choose a unit vector $h$ so $|h_\varnothing|$ and every $|a_j(h)|/\|a_j\|$ are bounded below uniformly. For any finite list of nonzero forms a vector avoiding their kernels exists. The maximum over the unit sphere of the minimum of these normalized values is positive and continuous in the normalized forms. Compactness gives the uniform bound. Thus $L_h$ has bounded inverse, as does $S(h)$ for small $\delta$, since $\|S(x)-L_x\|\le\sqrt N\delta\|x\|$.
+
+Take columns $F_j=a_j(h)c_j$, rows $G_j=b_j S(h)^{-1}$ and diagonal matrices
+\[
+ D_i=\diag_j\frac{a_j(hx_i)}{a_j(h)},\qquad
+ FG=I,\qquad X_i=FD_iG=U_i+O(\delta).
+\]
+The diagonal entries are bounded. Use the columns of $G$ and one vector in $\ker F$ as a basis. The commuting matrices take the form
+\[
+ \widehat D_i=\begin{pmatrix}X_i&u_i\\v_i&s_i\end{pmatrix}.
+\]
+The scalar $s_i$ is bounded by the trace identity. We assume no bound on the condition number of the new basis.
+
+\sub{Eliminate one direction}
+Scale the last basis vector to make $\max_i\|v_i\|=1$, choose $p$ attaining it and a unit vector $w$ with $v_p w=1$. The upper-left commutation equation gives
+$u_i v_p-u_p v_i=-[X_i,X_p]=O(\delta)$. For $i\ne p$ set $\alpha_i=v_iw$. Thus
+\[
+ E_i=\widehat D_i-\alpha_i\widehat D_p=
+ \begin{pmatrix}A_i&u'_i\\v'_i&\sigma_i\end{pmatrix},
+ \quad A_i=Y_i+O(\delta),\quad Y_i=U_i-\alpha_i U_p .
+\]
+Here $u'_i=O(\delta)$, $v'_i=O(1)$, $|\alpha_i|\le1$ and $Y_i^3=0$. If every $v_i=0$, take any $p$, put $\alpha_i=0$ and scale the last vector until all $u_i$ are $O(\delta)$. In both cases the first block column of $\widehat D_p$ stays bounded.
+
+\topic{07}{Why one exception suffices}
+{\small
+Write $r=\delta^{1/3}$. We show that on all but one common eigenvector the eigenvalues of \emph{every} $E_i$ are $O_k(r)$. The original diagonal coordinates supply the joint eigenbasis.
+
+\sub{Control the bottom row}
+The lower-left commutation equation gives
+\[
+ v_i U_p-v_p U_i=s_p v_i-s_i v_p+O(\delta).
+\]
+Multiply on the right separately by $U_i$ and $U_p$. Both $v_i U_iU_p$ and $v_p U_iU_p$ are $O(|s_p|+|\sigma_i|+\delta)$, using $s_i=\sigma_i+\alpha_i s_p$. If $|s_p|\le\max(\sqrt\delta,|\sigma_i|)$ this already bounds $v'_i U_iU_p$. Otherwise multiply the equation by $U_iU_p$ to obtain $s_p v'_i U_iU_p=\sigma_i v_p U_iU_p+O(\delta)$ and divide by $s_p$. Since $Y_i^2=-2\alpha_i U_iU_p$, both cases give
+$\|v'_i A_i^2\|=O(|\sigma_i|+\sqrt\delta)$.
+
+\sub{Localize the eigenvalues}
+On $|\lambda|=Kr$ for large fixed $K$, $A_i^3=O(\delta)$, so $\|(\lambda^3 I-A_i^3)^{-1}\|\le2/|\lambda|^3$. All eigenvalues of $A_i$ lie inside. Factor the resolvent using $\lambda^2I+\lambda A_i+A_i^2$ and use the bottom-row estimate to get
+\[
+ |v'_i(\lambda I-A_i)^{-1}u'_i|
+ \le C\delta (|\lambda|+|\sigma_i|+\sqrt\delta)/|\lambda|^3
+ \le (|\lambda|+|\sigma_i|)/10 .
+\]
+Use radius $Kr$ when $|\sigma_i|\ge2Kr$, otherwise $4Kr$. The bound holds on either circle and is strictly below $|\lambda-\sigma_i|$. By the block determinant formula, scaling $u'_i$ from zero to its actual value moves no eigenvalue through the circle. The first case has one outside, equal to $\sigma_i+O_k(r)$ by trace. The second has none.
+
+The trace of $E_iE_j$ equals $\sigma_i\sigma_j+O_k(\delta)$ since the products of $U$'s have zero trace. If the two exceptional indices differ, summing eigenvalue products bounds the same trace by $O_k(r|\sigma_i|+r|\sigma_j|+r^2)$. This is impossible when both magnitudes exceed $Lr$ for sufficiently large fixed $L$. All other matrices have only $O_k(r)$ eigenvalues.
+
+\sub{Kill the common exception}
+Let $\beta$ be the eigenvalue of $D_p$ there, or zero if none. The product $P=(\prod_{i\ne p}E_i)(\widehat D_p-\beta I)$ has joint eigenvalues $\mu_j=O_k(r^{k-1})$. Its upper-left block is $(\prod_{i\ne p}Y_i)(U_p-\beta I)+O_k(\delta)$ by page 6. Applied to the unit, its full-set coefficient is $1+O_k(\delta)$ since $U_p^2=0$. Yet that block is $F\diag(\mu_j)G$, of norm at most $C_k r^{k-1} M$. This proves the claim. \hfill$\square$
+}
+
+\topic{08}{Where we stopped}
+Define $\gamma_k(r)=\limsup_{\delta\downarrow0}\log m_{k,r}(\delta)/\log(1/\delta)$. This convention avoids assuming an ordinary limit. The current results are
+\[
+ \gamma_k(2^k)=k/2,\qquad
+ (k-1)/3\le\gamma_k(2^k+1)\le k/2,\qquad
+ \gamma_2(5)\in[1/3,4/5].
+\]
+At exact tensor rank the exponent is zero. For $k=2$ that rank is seven over $\C$, as discussed in \href{https://arxiv.org/pdf/1504.05597}{Zuiddam's paper on rank and border rank}. Six products inherit the five-term upper bound. A divergent mass could still have exponent zero.
+
+\sub{A second measure of the cost of approximation}
+Suppose $N$ products with polynomial factors in a parameter $z$ sum to $z^d(T+O(z^\ell))$ with integer $\ell\ge1$. Then $d\ge k\lceil\ell/2\rceil$, sharply. Divide by $z^d$ on the output leg. The eigenvalue ratios on page 4 are rational functions of $z$ bounded by $O(|z|^{\ell/2})$. Their vanishing orders are integers, hence at least $\lceil\ell/2\rceil$. The normalized mass is $O(|z|^{-d})$. The joint product times the unit slice tends to a nonzero matrix, forcing the inequality. Walsh inversion with $t=z^{2\lceil\ell/2\rceil}$ attains it after clearing the negative powers. This order alone gives no bound on the number of interpolation samples.
+
+\sub{Questions left open}
+\textbf{Five products.} Is the best exponent $4/5$? A lower bound must allow unequal factors on the three legs and decompositions with no cyclic symmetry.
+
+\textbf{Six products.} How far can mass fall one product short of exact rank? The trace argument on page 7 relies on a single extra dimension.
+
+\textbf{Growing powers.} Does one extra product improve the exponent at every $k\ge3$? The upper bound on page 5 settles only $k=2$. Allowing $s$ extra products replaces the scalar block on page 6 with an $s$-by-$s$ matrix.
+
+\note{The archive includes the full gate-constant calculation, both tensor proofs, the exact coefficient checks, and the earlier papers and essay. Run \texttt{sh check.sh} at its root. The checks cover finite instances and identities. The analytic estimates and quantifiers require mathematical review.}
+\end{document}

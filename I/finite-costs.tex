@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,newpxtext,newpxmath,sourcesanspro,microtype,graphicx,booktabs,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{102438}\definecolor{blue}{HTML}{144CCA}\definecolor{rust}{HTML}{A13A17}\definecolor{ice}{HTML}{EAF1FC}
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,pdftitle={The finite cost of a better exponent}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries THE PRICE OF A GATE}\fancyhead[R]{\sffamily\small FINITE COMPUTATION}\fancyfoot[L]{\sffamily\small Research note \enspace / \enspace 17 December 2026}\fancyfoot[R]{\sffamily\bfseries\thepage}
+\setlength{\parskip}{6pt}\setlength{\parindent}{0pt}\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\topic}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}{\sffamily\bfseries\color{blue} #1\enspace /\par}\vspace{1mm}{\sffamily\bfseries\fontsize{24}{27}\selectfont #2\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{blue}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{\sffamily #1}}\par\endgroup}
+\newcommand{\e}{\varepsilon}\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}
+\renewcommand{\arraystretch}{1.2}\raggedbottom
+\begin{document}\color{navy}
+\pdfbookmark[1]{Overview}{first}
+{\sffamily\bfseries\color{blue}RESEARCH NOTE\quad /\quad WORKING DRAFT 01\par}
+\vspace{5mm}
+{\sffamily\bfseries\fontsize{35}{37}\selectfont The finite cost of a\\better exponent\par}
+\vspace{3mm}
+{\sffamily\large Gate counts, program length and the cost of building an algorithm\par}
+\vspace{5mm}
+Suppose a ten-line program spends a trillion years constructing a solver and then answers its input in linear time. For a fixed solver the construction time is a constant. For the person waiting for the first answer it is almost the entire computation.
+
+Can a better exponent \emph{force} such an expense? The answer depends on what we charge for, which implementations we allow and when we start the clock. This note separates three claims that can otherwise sound identical.
+\sub{Three results with different quantifiers}
+\textbf{Every circuit.} A constructed Boolean family has minimum gate count within $n$ gates of $n2^{\lfloor\sqrt{\log n}\rfloor}$. Bounding that count by a power $n^{1+\e}$ at every size forces a factor of order $2^{1/(4\e)}$. One optimal circuit family witnesses all these bounds. \hfill p.\ 3
+
+\textbf{Every program.} A different, decidable problem has algorithms of time $O(n^{1+\e})$ for every $\e>0$. Every such program on a fixed universal machine needs more than $2^{\lceil1/\e\rceil-1}$ bits for $0<\e<1$. We explain why a short generator cannot evade this bound. \hfill pp.\ 4--5
+
+\textbf{Every block in a recursive model.} For subset convolution over $\C$, a reusable bilinear block reaching exponent $1.01$ needs at least $5.84\times10^{48}$ arithmetic gates. A circuit chosen separately at each size has a much smaller normalized cost. \hfill pp.\ 6--9
+\note{\textbf{What remains open in this study.} None of these arguments forces a galactic first-run time on every algorithm for a natural problem solely because it has a better asymptotic exponent. The strongest unrestricted examples here are deliberately constructed.}
+\vfill
+{\small\sffamily All logarithms are base two. Proofs are included for the deductions made here. The note uses established tools and makes no claim of priority or peer review. Sources and computational checks appear on page 10.}
+\topic{01}{What a price leaves out}
+A small calculation shows why recovering a finite resource budget from a price can fail. Consider $4\times4$ matrix multiplication over $\F_2$. We allow the classical or one fixed Winograd identity at the root and independently at its children. We then minimize the XOR networks for each fixed product list and output map, sharing intermediate signals. This gives $2^8+2^7=384$ compositions. The restriction matters throughout this example.
+
+Let $F(a)$ be the fewest XOR gates under an AND budget $a$. At an AND price $w\geq0$ in XOR units the cheapest design costs $D(w)$. Recovering a budget from all such prices gives
+\[
+ D(w)=\min_a\{F(a)+wa\},\qquad F_{\rm dual}(a)=\sup_{w\geq0}\{D(w)-wa\}.
+\]
+Every price supplies a lower bound on $F(a)$. Together they recover the lower convex envelope. This is Legendre--Fenchel duality with a sign change.
+\begin{center}\includegraphics[width=.98\linewidth]{gate-duality.png}\end{center}
+\textbf{One job.} Under a cap of 59 AND gates the best circuit needs 83 XORs. Only $(64,48)$, $(56,88)$ and $(49,156)$ ever minimize a linear price. The segment between the first two predicts 73 XORs at 59 ANDs. The missing ten gates are the cost of having to choose one design.
+
+\textbf{Eight jobs.} Three copies of $(64,48)$ and five of $(56,88)$ use $(472,584)$ gates in total. The mean is exactly $(59,73)$. This uses a pooled budget. Three jobs exceed 59 ANDs individually.
+
+The two segments span 8 and 7 ANDs. Mixing endpoints therefore realizes every integer-budget point of the envelope with 56 independent jobs. Budgets 59 and 50 require multiples of 8 and 7 respectively, since only endpoint designs lie on each supporting line. Hence 56 is minimal for a single batch size that works everywhere. Joint circuits sharing work across jobs fall outside this calculation.
+\topic{02}{A gate curve we can prescribe}
+Allow all 16 binary Boolean gates, constants and free fan-out. Let $S(n)$ be the minimum size of a circuit computing one specified Boolean function on $n$ bits. The circuit may change completely with $n$.
+
+\sub{Proposition 1 \enspace / \enspace Counting and one-bit changes}
+There exists a computable family with, for $n\geq16$ and $m=\lfloor\sqrt{\log n}\rfloor$,
+\[
+                 n2^m<S(n)\leq n(2^m+1).
+\]
+\textbf{Proof.} Set $s=n2^m$. Pad circuits to $s$ gates, arranging the output last, using a projection gate if necessary. Each gate has at most $16(n+s+2)^2$ descriptions. The logarithm of the circuit count is at most
+\[
+ s\log(16(n+s+2)^2)\leq n^2(6+4\log n)<2^n.
+\]
+Here $s\leq n^2$. The strict inequality holds at 16 and the left side grows by a factor less than two per step thereafter. There are $2^{2^n}$ truth tables, so some function costs more than $s$ gates.
+
+List the truth tables in reflected binary Gray order starting at zero. Choose the first whose minimum size exceeds $s$. Its predecessor costs at most $s$, and exactly one answer changes. Testing for the corresponding input takes $n-1$ gates by conjoining literals, absorbing negations into gate truth tables. One XOR flips that answer. This proves the upper bound. The search is finite. For $n<16$ use a projection. \hfill$\square$
+\sub{The upper envelope and its scale}
+Define $C(\e)=\sup_{n\geq1} S(n)/n^{1+\e}$. For $0<\e\leq1/4$,
+\[
+ \boxed{\quad 2^{1/(4\e)-\e/4}<C(\e)\leq 2^{1/(4\e)}+1.\quad}
+\]
+Indeed, $n\geq2^{m^2}$, and $m-\e m^2=1/(4\e)-\e(m-1/(2\e))^2$. This gives the upper bound. For the lower bound choose the nearest integer to $1/(2\e)$ and take $n=2^{m^2}$. The rounding penalty is at most $\e/4$.
+
+Writing $x=\log n$ and $g(x)=\log S(n)-x$ where $S(n)>0$, the transform $\sup_x[g(x)-\e x]$ equals $\log C(\e)$. It probes the upper concave envelope. At $\e=.01$, $n=2^{2500}$ already forces a factor greater than $2^{25}$.
+\note{The gate lower bound holds for all circuits. The effort to find the circuits is uncharged. Tightening the exponent changes the bound we demand of the same family. It need not trigger a change of algorithm.}
+\topic{03}{When a faster program must be longer}
+Fix an efficient deterministic universal multitape machine $U$ with separate read-only input and program tapes. A finite binary program is followed by blanks. Assume the usual at-most-logarithmic simulation overhead for each fixed multitape machine [2]. Let $T_p(n)$ be worst-case steps on length $n$ and let $\tau(p)=\limsup_{n\to\infty}\log(1+T_p(n))/\log n$.
+
+\sub{Proposition 2 \enspace / \enspace A diagonal language}
+There is a decidable language $L$ with programs of time $O(n^{1+\e})$ for every $\e>0$. For $0<\e<1$, every correct program $p$ with $\tau(p)\leq1+\e$ satisfies
+\[
+                   \boxed{|p|>2^{\lceil1/\e\rceil-1}.}
+\]
+The lower bound includes every deterministic strategy on $U$. Its unit is stored program bits.
+
+\sub{Construction}
+For level $i\geq1$ and a program $p$ of length $\ell\leq2^i$, create tests of length $n=2^t$. Each test has the unique format
+\[
+   1^i\,0\,1^\ell\,0\,p\,0\cdots0,\qquad t\geq 2i+2\ell+2.
+\]
+The two unary fields make parsing unambiguous. Call the test timely if $U(p,x)$ halts with a bit within $\lfloor n^{1+1/i}\rfloor$ steps. For each pair $(i,p)$, complement the answer on its \emph{first} timely test. Set $L(x)=0$ on every other string, including malformed tests. A pair with no timely test contributes no exception.
+
+\textbf{Why this is decidable.} Simulate the current and all earlier eligible tests for the same pair up to their clocks. Each simulation stops at a finite deadline. Earlier lengths are powers of two, so their total simulation allowance is bounded by a geometric sum. The clock is the integer $i$th root of $n^{i+1}$, computable in polylogarithmic bit time since $i\leq\log n$. The tested machine $U$ is fixed and its steps can be simulated directly by a multitape decider. Including counters, parsing and universal simulation gives $O(n^{1+1/i}\operatorname{polylog} n)$ on level $i$, uniformly in $i$. Format checks take $O(n\operatorname{polylog} n)$.
+
+\textbf{Lower bound.} A correct $p$ of length at most $2^i$ cannot have a timely test at level $i$. Its first one would force a wrong answer. Thus at every sufficiently large power-of-two length its own test forces more than $n^{1+1/i}$ steps. So $\tau(p)\geq1+1/i$. Choosing $i=\lceil1/\e\rceil-1$ gives $1/i>\e$ and proves the claim about length.
+\topic{04}{What if we generate the algorithm?}
+\sub{Completing the proof of Proposition 2}
+Fix $J$. Levels $1,\ldots,J$ contain finitely many eligible program pairs. Each contributes at most one string on which the answer is one. A fixed finite automaton can hardwire this finite set and test membership in linear time. Use it on the first $J$ levels. On later levels use the bounded simulation from page 4. The resulting program has running time
+\[
+              O_J(n^{1+1/(J+1)}\operatorname{polylog}n).
+\]
+Taking $1/(J+1)<\e$ proves the upper claim. The infimum exponent is one and no finite correct program attains it. This argument uses existence of a finite set. It supplies no procedure for enumerating its members uniformly in $J$. \hfill$\square$
+
+\sub{The generator objection}
+Suppose a fixed computable generator, given $k$, always halts and produces a correct solver of time $O(n^{1+1/k})$. A wrapper can store $k$ in $O(\log k)$ bits, generate the solver on each call and simulate it. For fixed $k$ the setup time is independent of $n$. Even logarithmic simulation overhead preserves $\tau\leq1+1/k$. Proposition 2 requires more than $2^{k-1}$ program bits. For large $k$ this is a contradiction.
+
+So no such generator exists for this language. For an ordinary problem that \emph{does} admit an effective generator, large generated code alone gives no lower bound on the size of its shortest description.
+\sub{A finite accounting rule}
+For a specified initial machine and a batch of $q$ inputs of length $n$, retain a vector of worst-case costs
+\[
+ (L,\ P,\ T_q,\ M) =
+ (\text{initial bits},\ \text{setup steps},\ \text{steps after setup},\ \text{peak working bits}).
+\]
+A generated solver consumes setup steps and storage. A preinstalled solver consumes initial bits. Charge construction once per batch if it can be reused. The mean work is $(P+T_q)/q$ and the first answer bears setup unless it was paid earlier. Keep the units separate until a machine places a price on them.
+\note{Unrolling an execution and minimizing the resulting circuit can erase the cost of finding that circuit. A uniform construction requirement or a separately charged builder is essential if discovery itself is part of the question.}
+\topic{05}{A natural test case in tensor powers}
+For $k$ ground elements let $N=2^k$. Subset convolution takes two arrays indexed by subsets and returns
+\[
+             h(S)=\sum_{A\subseteq S}x(A)y(S\setminus A).
+\]
+For one element the outputs are $x_0y_0$ and $x_0y_1+x_1y_0$. Complementing the output labels gives the tensor $W=e_1\otimes e_0\otimes e_0+e_0\otimes e_1\otimes e_0+e_0\otimes e_0\otimes e_1$. For $k$ elements the tensor is $W^{\otimes k}$ with corresponding legs grouped into three spaces. Its support consists of ordered partitions into three sets.
+
+\sub{The model and the exact recurrence}
+Work over $\C$. A block has two separate linear encoders, $r$ products of one form from each side and a linear decoder. Each product and each two-input weighted sum costs one gate. Wiring, fan-out and scalar weights on wires are free. Cancellations are allowed. Write $a$ for the linear gates and $G=r+a$. Bit precision, synthesis time and memory are uncharged.
+
+Repeating this fixed block $t$ times without optimizing across levels gives $G_0=1$ and $G_t=rG_{t-1}+aN^{t-1}$. Hence, since $r>N$ by page 7,
+\[
+ G_t=r^t+a\frac{r^t-N^t}{r-N},
+ \qquad \lim_{t\to\infty}\frac{\log G_t}{\log N^t}=\frac{\log r}{k}.
+\]
+The base circuit pays for every addition. Its repeated exponent depends on the products.
+
+\sub{What the finite transform measures}
+For a total gate budget $B$, adjoin the origin and define
+\[
+ \Phi_B(p)=\max\bigl(\{0\}\cup\{pk-\log r:\ G\leq B\}\bigr).
+\]
+This is a conjugate of the minimum log product count at each affordable power. Since $r\geq2^k$, only finitely many integer pairs $(k,r)$ qualify. Its first breakpoint is the smallest $\log r/k$ among affordable blocks, or infinity if none exist. A positive value means a strictly better exponent than $p$. At equality use the breakpoint itself.
+
+Let $B_W(\e)$ be the least $G$ with $\log r/k\leq1+\e$. This counts the gates of one reusable block. A different test asks whether $G\leq N^{1+\e}$ for the block itself. The latter fixes the numerical coefficient to one, so even the cost $8N$ would require $N\geq8^{1/\e}$.
+\topic{06}{From tensor rank to addition gates}
+Let $R_k$ be the rank of the grouped power. For $A_k(j)=\sum_{0\leq d<j}\binom{k}{d}$, with out-of-range coefficients zero, the radical bound of Bläser as stated by Zuiddam [3, Theorem 4] gives
+\[
+ r\geq R_k\geq L_k=\max_{1\leq m\leq k+1}
+ \{ A_k(2m-1)+2(N-A_k(m))\}.
+\]
+Indeed the algebra is $\C[x_1,\ldots,x_k]/(x_1^2,\ldots,x_k^2)$ and its radical to power $m$ consists of terms of degree at least $m$. Taking $m=1$ yields $2N-1$. Taking $m$ near $k/3$ gives $(3-o(1))N$ by concentration of binomial coefficients about $k/2$.
+
+\sub{Proposition 3 \enspace / \enspace Connectivity forces linear gates}
+Form the multiset containing $\binom{k}{j}$ copies of $2^j$ for each $0\leq j\leq k$. Write $c_k(r)$ for the number of its cheapest entries whose sum fits in $r$. After pruning dead computation, any block satisfies
+\[
+             \boxed{G\geq 2r+2N-3c_k(r).}
+\]
+\textbf{Proof.} Fixing a coordinate $A$ in one tensor leg leaves a partial permutation matrix of rank $2^{k-|A|}$. The other two sets partition the complement. All three legs therefore have the same multiset of slice ranks.
+
+Ignore edge directions in the first encoder and choose one input per connected component. A coordinate's slice is a sum of at most as many rank-one matrices as there are product indices using the component. Distinct components use disjoint index sets, so the chosen ranks sum to at most $r$. There are at most $c_k(r)$ components. The same reasoning applies to the second encoder. In the decoder choose one output per component. Product nodes feeding different components are disjoint, giving the same bound.
+
+With $s$ sources, each binary gate can merge at most two components. The encoders thus need at least $N-c_k(r)$ gates each and the decoder at least $r-c_k(r)$. Add the $r$ products. \hfill$\square$
+
+\textbf{Minimizing over ranks.} Let $b_k(r)=2r+2N-3c_k(r)$. Since just one slice costs one, $c_k(r+2)\leq c_k(r)+1$ for $r\geq1$. Thus $b_k(r+2)\geq b_k(r)+1$. The guaranteed lower bound is $g_k=\min\{b_k(L_k),b_k(L_k+1)\}$. Checking only $L_k$ could miss a downward step.
+
+For $r\leq3N+1$, $c_k(r)\leq\sum_{j<k/4}\binom{k}{j}+r2^{-k/4}=o(N)$. Applying this at both candidate ranks gives $G\geq(8-o(1))N$.
+\topic{07}{What the finite bounds certify}
+For a recursive exponent $1+\e$ one needs $L_k\leq 2^{(1+\e)k}$. Consequently $\e k\geq\log 3-o(1)$ and
+\[
+         \liminf_{\e\downarrow0}\e\log B_W(\e)\geq\log 3.
+\]
+The table uses exact integer tests. It does not substitute the asymptotic estimate into small powers. The two tests were defined on page 6.
+\begin{center}
+{\sffamily\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{\textbf{Recursive exponent}}&\multicolumn{2}{c}{\textbf{Direct total-gate test}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Target & $k$ at least & Gate floor & $k$ at least & Gate floor\\\midrule
+1.20 &6&320&14&111,636\\
+1.10 &14&111,636&30&8,298,438,980\\
+1.05 &31&16,667,350,339&60&$9.18\times10^{18}$\\
+1.02 &80&$9.65\times10^{24}$&150&$1.14\times10^{46}$\\
+1.01 &159&$5.84\times10^{48}$&300&$1.62\times10^{91}$\\
+1.005 &317&$2.13\times10^{96}$&600&$3.31\times10^{181}$\\\bottomrule
+\end{tabular*}}\end{center}
+{\small\sffamily Scientific notation is rounded down. The first surviving $k$ may still be impossible. No optimal circuit is claimed at a threshold.}
+\sub{How to reproduce a row}
+For $\e=1/q$, eliminate earlier powers by testing $L_k^q>2^{(q+1)k}$, or $g_k^q>2^{(q+1)k}$ in the direct test. At the first surviving $k$, verify $g_{k+1}\geq g_k$. For later powers $j\geq k+2$, $G\geq2r-2^j\geq3\cdot2^j-2$ suffices for every row. These checks avoid assuming monotonicity of the gate estimate.
+
+For example, $k=159$ is the first power not excluded by the rank test at $1.01$. Its input arrays have $2^{159}$ entries each. The gate floor for this and all larger powers is more than $5.84\times10^{48}$, even with weights and wires free.
+\sub{Why the unrestricted convex envelope loses the scale}
+Write $f(k)=\log R_k$, $f(0)=0$. Tensoring gives subadditivity, so $f(k)/k\to\lambda=\inf_{k>0}f(k)/k$. The line $\lambda k$ lies below $f$. Any convex minorant $h$ satisfies $h(k)\leq kf(m)/m$ for $m>k$ by interpolation from zero. Letting $m$ grow proves that the lower convex envelope is exactly $\lambda k$. For $W$, page 9 gives $\lambda=1$. The finite budget keeps the scale that this infinite envelope discards.
+\topic{08}{How often must good powers occur?}
+Define $d_k=\log(R_k/2^k)$ and $K(\e)=\min\{k:d_k\leq\e k\}$. The lower bound on products gives $d_k\geq a_0=\log(3/2)$. A dense implementation of any rank-$r$ decomposition costs at most $3\cdot2^k r+r$ gates. Thus
+\[
+ K(\e)\leq\log B_W(\e)\leq(2+\e)K(\e)+O(1).
+\]
+\textbf{Proposition 4.} We have $\log B_W(\e)=\Theta(1/\e)$ if and only if there are fixed $D,M\geq1$ such that every sufficiently large real $x$ admits an integer $k\in[x,Dx]$ with $R_k\leq M2^k$.
+
+\textbf{Proof.} If $K(\e)\leq C/\e$, set $\e=a_0/x$. Then $x\leq K(\e)\leq Cx/a_0$ and $d_{K(\e)}\leq C$. Conversely take $x=\max(1,\log M)/\e$. The supplied $k$ has $d_k\leq\e k$ and $k=O(1/\e)$. The lower bound follows from $d_k\geq a_0$. \hfill$\square$
+
+\sub{An upper bound that also counts the linear work}
+Replace $x_i^2=0$ by $x_i^2=t x_i$. Each output coefficient is a polynomial in $t$ of degree at most $k$, since multiplying two square-free monomials contributes $t$ once per common variable. At nonzero $t$, evaluate on $\{0,t\}^k$ using a weighted subset zeta transform. Multiply pointwise and invert. Interpolate at zero from $k+1$ distinct nonzero values.
+
+Each of the three transforms uses $k2^k/2$ weighted additions per evaluation. Interpolation adds $k$ gates per output. Hence
+\[
+ r=(k+1)2^k,\qquad G\leq 2^k[(k+1)(1+3k/2)+k].
+\]
+With $u=\log(1/\e)$, choosing $k=\lceil(u+\log u+3\log u/u)/\e\rceil$ gives $\log(k+1)\leq\e k$ for sufficiently large $u$ by expanding $\log(1+z)$ at zero. Thus $\log B_W(\e)\leq (u+\log u+o(1))/\e$. A smaller product bound $2^{k-1}(k+2)$ is known [4]. The construction here makes the linear work explicit.
+\note{\textbf{A separation.} Choosing this circuit independently at each size gives $G=O(N\log^2N)$. Maximizing $(1+k)^2 2^{-\e k}$ gives an all-size factor $O(\e^{-2})$. The exponential block-size obstruction does not imply an exponential normalized gate overhead for subset convolution.}
+\topic{09}{What would settle the next question?}
+\textbf{For a natural operation,} Proposition 4 gives a concrete target. It would suffice to find grouped decompositions with bounded $R_k/2^k$ at powers $k=2^j$ for all large $j$. To rule out the target one needs, for every fixed $M,D$, arbitrarily large intervals $[x,Dx]$ with no such power. A lower bound for a more symmetric decomposition class alone cannot do this.
+
+\textbf{For a first-run lower bound,} specify the initial information budget before asking which time bound is possible. A hybrid can use any practical solver through a fixed cutoff and switch to an asymptotically fast solver thereafter. With free finite control one can even hardwire all answers through the cutoff. An exponent by itself cannot force poor performance on a prescribed finite range. A promising next object is the feasible set of $(L,P,T_q,M)$ from page 5 for a natural task, with the same solver required to handle all sizes.
+
+\sub{Reproduction guide}
+The companion archive includes the editable source, figure, programs, circuit witnesses and a verification log. From its root run \texttt{sh check.sh}. Python 3 and a C++17 compiler suffice for the numerical and circuit checks. The checks exercise computations used here. They do not mechanically formalize the proofs.
+
+\textbf{Circuit search.} The implementation verifies 18 netlists symbolically. It enumerates 36 seven-product decompositions at $2\times2$. The $4\times4$ experiment uses one fixed seven-product identity and classical multiplication. See \texttt{f2/README.md} for the search space and lower-bound arguments. The batch calculation uses exact rational prices and integer dynamic programming.
+
+\textbf{Interpolation.} The code checks 1,364 pairs of basis vectors through $k=5$ and 45 dense input pairs through $k=9$ with exact integer arithmetic. The finite thresholds use integer powers and certified dyadic comparisons.
+
+\sub{Selected primary sources}
+{\small
+[1] M. Blum (1967). \href{https://www.cs.cornell.edu/courses/cs6110/2015sp/docs/Blum-Size-Theorem.pdf}{On the Size of Machines}. Background on program length and speed. Proposition 2 gives its own construction.\par
+[2] F. C. Hennie and R. E. Stearns (1966). \href{https://www.cs.toronto.edu/tss/files/papers/HennieStearns66.pdf}{Two-Tape Simulation of Multitape Turing Machines}.\par
+[3] J. Zuiddam (2017). \href{https://arxiv.org/abs/1504.05597}{A Note on the Gap Between Rank and Border Rank}. Theorem 4 states the radical bound used on page 7.\par
+[4] S. Canino, A. Casarotti and P. Santarsiero (2025). \href{https://arxiv.org/abs/2512.05828}{A New Bound on the Rank of Tensor Product of W-States}.\par
+[5] M. Udell and S. Boyd (2016). \href{https://arxiv.org/abs/1410.4158}{Bounding Duality Gap for Separable Problems with Linear Constraints}. Background on convexification.\par
+[6] A. Björklund, T. Husfeldt, P. Kaski and M. Koivisto (2007). \href{https://arxiv.org/abs/cs/0611101}{Fourier Meets Möbius: Fast Subset Convolution}.}
+\end{document}
