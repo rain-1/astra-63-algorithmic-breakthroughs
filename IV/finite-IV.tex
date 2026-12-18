@@ -1,0 +1,639 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,newpxtext,newpxmath,sourcesanspro,microtype,graphicx,booktabs,tikz,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{102438}\definecolor{blue}{HTML}{144CCA}\definecolor{rust}{HTML}{A13A17}\definecolor{ice}{HTML}{EAF1FC}
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,pdftitle={The price of a gate IV}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries THE PRICE OF A GATE}\fancyhead[R]{\sffamily\small FINITE COMPUTATION  IV}\fancyfoot[L]{\sffamily\small Research note \enspace / \enspace 18 December 2026}\fancyfoot[R]{\sffamily\bfseries\thepage}
+\setlength{\parskip}{6pt}\setlength{\parindent}{0pt}\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\topic}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}{\sffamily\bfseries\color{blue} #1\enspace /\par}\vspace{1mm}{\sffamily\bfseries\fontsize{24}{27}\selectfont #2\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{blue}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{\sffamily #1}}\par\endgroup}
+\newcommand{\e}{\varepsilon}\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}
+\renewcommand{\arraystretch}{1.2}\raggedbottom
+\usepackage{longtable,array,calc,needspace}
+\newcounter{none}
+\providecommand{\tightlist}{}
+\providecommand{\pandocbounded}[1]{#1}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\renewcommand{\subsection}[1]{\par\Needspace{6\baselineskip}\sub{#1}}
+\renewcommand{\subsubsection}[1]{\par\Needspace{5\baselineskip}{\sffamily\bfseries #1}\par}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}\color{navy}
+\pdfbookmark[1]{Guide to the results}{guide}
+{\sffamily\bfseries\color{blue} PART IV\quad /\quad COLLECTED PROOFS}\par
+{\sffamily\bfseries\fontsize{28}{32}\selectfont How fast can the coefficient grow?\par}
+\medskip
+A smaller exponent can demand a much larger coefficient. To know when this is unavoidable, we need to specify the resource, the allowed operations and the range of input sizes. The seven notes that follow give different answers under different choices.
+\sub{Guide to the results}
+\newcommand{\entry}[3]{\par\noindent\hyperref[start#1]{\textsf{\textbf{#1\quad #2}}\hfill\textbf{\pageref*{start#1}}}\par\nopagebreak\vspace{-4pt}#3\par}
+\entry{1}{One output and an exact gate count}{An exact lower bound for nonnegative circuits and a min-plus analogue. Subtraction makes the arithmetic problem much cheaper.}
+\entry{2}{A test for galactic coefficients}{A generating function prices unavoidable work. Listing factorizations separates output cost from internal computation.}
+\entry{3}{The cost of reversible checkpointing}{A chain recurrence gives a forbidden time--space region and a sharp asymptotic product bound.}
+\entry{4}{From chains to arbitrary memory}{Graph projections, a counting argument for reversible queries and an application to algebraic proof size.}
+\entry{5}{When an algorithm must reread}{Two applications of information recovery to an online filter and to pointer following in a read-only array.}
+\entry{6}{Storing partial answers}{A stronger lower bound and an exact schedule theorem for the filter. The sixteen-input example shows why the schedule restriction matters.}
+\entry{7}{What the 3SUM bounds measure}{An optimization of a particular proof budget. The construction gives no lower bound on arbitrary 3SUM algorithms.}
+\note{Working proofs, 18 December 2026. The original research files and verification programs accompany this volume. Computation checks finite cases. The general proofs have not been independently reviewed.}
+\topic{01}{One output and an exact gate count}\label{start1}
+Working proof / 18 December 2026 / No claim of priority
+
+\subsection{The task and the answer}\label{ch1-the-task-and-the-answer}
+
+Let \(N=2^k\), \(k\ge1\). Index arrays by \(k\)-bit strings. A flip mask \(m\) has cost \(w(m)=\sum_{i=1}^k i m_i\), where positions run from 1 to \(k\). Let \(B_k=\{m:w(m)\le k\}\) and \(Q_k=|B_k|\). Given independent entries \(x_a,z_c\) on the cube and \(y_m\) on the allowed masks, compute the single scalar
+
+\[P_k(x,y,z)=\sum_{m\in B_k}y_m\sum_{a}x_a z_{a\oplus m}.\]
+
+This is a weighted sum of XOR correlations. For probability arrays it measures overlap after a random bit-flip channel. We require correctness on general nonnegative inputs. There are \(2N+Q_k\) input numbers, between \(2N\) and \(3N\). The size parameter throughout is the dense array length \(N\). The sum-of-positions rule is the logistic weight used for ordering error patterns in \href{https://arxiv.org/abs/2202.13951}{Duffy, An and Médard, Ordered Reliability Bits Guessing Random Additive Noise Decoding}. We chose the cutoff and the scalar task. This is not a lower bound for that decoder.
+
+\textbf{Theorem.} The minimum number of binary gates, with free fanout and unrestricted sharing, is exactly
+
+\[G_k=2NQ_k+Q_k-1\]
+
+in either of two models:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Addition and multiplication with arbitrary nonnegative real constants, computing \(P_k\).
+\item
+  Minimum and addition with real constants, computing \(\min_{a\in\{0,1\}^k,\ m\in B_k}(x_a+y_m+z_{a\oplus m})\) on arbitrary real costs (the index \(a\) ranges over the full cube).
+\end{enumerate}
+
+Define the optimal all-size coefficient \(C(\epsilon)=\sup_{k\ge1}G_k/2^{k(1+\epsilon)}\). Then
+
+\[\boxed{\ln C(\epsilon)=\frac{\pi^2}{12\ln 2}\frac1\epsilon+O(\ln(1/\epsilon)).}\]
+
+There is one explicit optimal circuit family for every size and every epsilon. The statement describes the best finite envelope, not a requirement to switch algorithms. It concerns one output, so output volume cannot explain the lower bound.
+
+\subsection{An exact gate lemma for linear tripartite hypergraphs}\label{ch1-an-exact-gate-lemma-for-linear-tripartite-hypergraphs}
+
+Write \(E\) for a set of triples on three disjoint parts in which any two coordinates determine the third whenever a triple exists. Let \(\tau\) be the minimum number of vertices meeting every triple. For nonempty \(E\) the sum of the corresponding squarefree monomials has minimum gate counts
+
+\[\#\times=|E|+\tau,\qquad \#{}+=|E|-1.\]
+
+\textbf{Upper bound.} Assign each triple to one vertex of a minimum cover that it contains. For each used vertex, add the products of the other two variables and multiply the subtotal by that vertex. Sum the groups. A minimum cover has no redundant vertex.
+
+\textbf{Lower bound.} Remove dead gates and zero products. At each remaining gate its monomial support can be multiplied by one fixed context monomial to land inside the output support. To see this, follow any path to the output and choose a monomial from each sibling at product gates. There is no cancellation. Thus each gate is homogeneous and uses one fixed subset of the three variable groups. This argument handles arbitrary circuits, including shared gates and nonnegative scaling.
+
+Each triple needs a product gate joining two degree-one expressions. Any such useful product has its pair completed by a fixed third variable in its context. A Cartesian product of two supports contained in this slice must be a singleton, because the slice is a matching. Thus at least \(|E|\) distinct pair products are necessary. Each triple also passes through a product joining a pair expression to a degree-one expression. That degree-one support is a singleton since even one pair determines the third variable. The vertices selected by these last products hit every triple, requiring at least \(\tau\) such gates.
+
+For the addition count trace backward from the output, following both children of sums, the nonconstant child of scalar products, and just the degree-two child of each degree-three nonscalar product. Stop at pair products. Every output triple reaches its unique chosen pair in at least one parse, and one pair can belong to only one triple. Hence there are at least \(|E|\) distinct leaves in this connected DAG. Since only sum gates branch, edge counting requires at least \(|E|-1\) of them. No formula assumption is used.
+
+\textbf{Min-plus version.} Expand a min-plus circuit into the minimum of affine forms. Their slopes are nonnegative integer vectors. Each slope must lie in the convex hull of the target slopes, since otherwise scaling a separating direction would make that form strictly too small, regardless of its constant. The target slopes are 0/1, so the only integer points in their hull are the target slopes themselves. Each is exposed and must occur (equivalently compare the convex hulls by scaling all directions). Ignoring intercepts now gives the same support computation with union and Minkowski sum. The preceding gate argument applies with minimum as sum and ordinary addition as product. The domain of all real costs matters for this argument.
+
+For the XOR triples \(|E|=NQ_k\). Each mask vertex meets \(N\) edges and each other vertex meets \(Q_k\le N\). Hence \(\tau\ge Q_k\), with equality by the mask cover. This proves the theorem\textquotesingle s exact counts.
+
+\subsection{A finite transform without asymptotic partition estimates}\label{ch1-a-finite-transform-without-asymptotic-partition-estimates}
+
+Put \(t=\epsilon\ln2\), \(A=\pi^2/12\), and extend \(Q_0=1\). Allowed masks correspond to partitions of an integer at most \(k\) into distinct positive parts. The largest part cannot exceed \(k\). Define
+
+\[D(t)=\prod_{j\ge1}(1+e^{-tj}),\qquad M(t)=\sup_{k\ge0}Q_k e^{-tk}.\]
+
+The decreasing function \(f(u)=\ln(1+e^{-u})\) has integral \(A\) on the positive half-line by expanding the logarithm and summing the alternating reciprocal squares. Integral comparison gives
+
+\[A/t-\ln2\le\ln D(t)\le A/t.\]
+
+Every partition of weight at most \(k\) contributes at least \(e^{-tk}\) to \(D(t)\), so \(M(t)\le D(t)\). Conversely, summing cumulative counts at \(t+\delta\) gives
+
+\[\frac{D(t+\delta)}{1-e^{-(t+\delta)}}=\sum_{k\ge0}Q_k e^{-(t+\delta)k}\le\frac{M(t)}{1-e^{-\delta}}.\]
+
+Choose \(\delta=t^2\). Whenever the lower bound on \(M\) exceeds one, the maximum is away from zero. Using \(2NQ_k\le G_k\le3NQ_k\) gives the explicit bracket
+
+\[\boxed{\frac{1-e^{-t^2}}{1-e^{-t-t^2}}\exp\left(\frac{A}{t+t^2}\right)\le C(\epsilon)\le3\exp(A/t).}\]
+
+This proves the stated law. Even the coefficient jump can be bounded with elementary inequalities. For \(0<t<1\), the ratio of the two small differences is at least \(t/4\). With \(u=0.001\ln2\) and \(t=0.0009\ln2\),
+
+\[\ln\frac{C(0.0009)}{C(0.001)}\ge A(1/t-1/u-1)+\ln(t/12)>52\ln10.\]
+
+The tighter bracket gives more than 53 decimal orders. See numerics. These are ratios of global envelopes, not runtime ratios on a fixed input.
+
+\textbf{Where is the maximum?} The upper bound \(Q_k\le\exp(2\sqrt{Ak})\) follows by optimizing \(Q_k\le e^{vk}D(v)\) over \(v>0\). Complete the square:
+
+\[2\sqrt{Ak}-tk=A/t-t(\sqrt{k}-\sqrt A/t)^2.\]
+
+Comparison with the lower bracket forces every maximizing \(k\) to satisfy \(k\sim A/t^2\). At \(\epsilon=0.001\) the leading estimate is about 1.71 million index bits. The coefficient describes an extreme horizon. For each fixed positive epsilon the eventual normalized cost tends to zero.
+
+\subsection{The restriction is decisive}\label{ch1-the-restriction-is-decisive}
+
+Over the reals with subtraction, pad \(y\) by zeros and use the unnormalized Walsh transform \(\widehat x_s=\sum_a(-1)^{s\cdot a}x_a\). Character orthogonality gives
+
+\[P_k=N^{-1}\sum_s\widehat x_s\widehat y_s\widehat z_s.\]
+
+Three butterfly transforms and the final scalar contraction cost at most \(3Nk+3N\) binary arithmetic gates, counting subtraction and scaling. Hence the unrestricted arithmetic all-size coefficient is at most \(O(1/\epsilon)\). The corresponding tensor has ordinary rank exactly \(N\): the transform gives the upper bound, and the zero mask gives an identity matrix slice. Nonnegative rank equals \(NQ_k\) by the singleton-box argument. This is a family with a growing weight constraint, not tensor powers of one fixed tensor.
+
+\subsection{A broader family}\label{ch1-a-broader-family}
+
+Replace the position price \(i\) by \(i^r\) for an integer \(r\ge1\), keeping the same cutoff \(k\). The gate lemma is unchanged. Now \(\ln D_r(t)=A_r t^{-1/r}+O(1)\) by the same decreasing-function integral, with \(A_r=\int_0^\infty\ln(1+e^{-u^r})du\). The cumulative generating identity is exact because no affordable position exceeds \(k\). Taking \(\delta=t^2\) gives
+
+\[\ln C_r(\epsilon)=A_r(\epsilon\ln2)^{-1/r}+O(\ln(1/\epsilon)).\]
+
+One can vary the divergence rate without changing the output dimension or the circuit model.
+
+\subsection{Verification and limits}\label{ch1-verification-and-limits}
+
+Run check.py with standard Python. It compares the partition recursion with enumerated masks, checks all pair projections and the Walsh identity on integer samples through k=13, and calculates the finite logarithmic bounds. The proofs, not these checks, establish optimality. No priority or formal verification is claimed.
+
+\subsection{What the coefficient means numerically}\label{ch1-what-the-coefficient-means-numerically}
+
+The following are outward-rounded bounds for \(\log_{10} C(\epsilon)\), using the finite bracket above. The parameter \(N\) is the length of one dense array. The optimum charges binary gates.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}rrr@{}}
+\toprule\noalign{}
+Target exponent & Lower & Upper \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1.1000 & 3.64 & 5.64 \\
+1.0500 & 8.49 & 10.79 \\
+1.0100 & 49.01 & 52.01 \\
+1.0010 & 511.80 & 515.80 \\
+1.0009 & 569.01 & 573.06 \\
+\end{longtable}
+}
+
+Even subtracting the upper endpoint at 1.0010 from the lower endpoint at 1.0009 leaves 53.21 decimal orders of magnitude. Both targets use the same optimal family. The smaller exponent prices the same gate counts against a slower-growing reference curve.
+
+\subsection{Connection to the finite transform}\label{ch1-connection-to-the-finite-transform}
+
+For an optimal cost \(T(n)=n^\alpha 2^{a(\log_2 n)^\beta}\), where \(a>0\) and \(0<\beta<1\), write \(x=\log_2 n\). The base-two logarithm of the best all-size coefficient against \(n^{\alpha+\epsilon}\) is the supremum of \(ax^\beta-\epsilon x\). The real maximizer is \(x_*=(a\beta/\epsilon)^{1/(1-\beta)}\). Rounding to the nearest integer gives an admissible power-of-two input and loses \(o(1)\) by the second derivative bound near \(x_*\). Hence
+
+\[\log_2 C(\epsilon)=(1-\beta)a(a\beta/\epsilon)^{\beta/(1-\beta)}+o(1).\]
+
+At \(\beta=1/2\) the leading term is \(a^2/(4\epsilon)\). This calculation assumes a pointwise optimal cost curve, achievable across sizes. If uniform programs cannot simultaneously attain the pointwise optima, that curve supplies only a lower bound on their best coefficient.
+
+The open question is whether a comparably sharp law survives unrestricted cancellation for an explicit arithmetic problem with few outputs. The Walsh construction rules out this particular family as an example in that model.
+
+\topic{02}{A test for galactic coefficients}\label{start2}
+Working mathematics, no priority claim. Natural logarithms throughout.
+
+\subsection{Which coefficient?}\label{ch2-which-coefficient}
+
+For a fixed machine and task write \(C(\epsilon)=\inf_A\sup_{n\ge1} T_A(n)/n^{1+\epsilon}\). Each \(A\) must solve every size. The order of the infimum and supremum matters. Every pointwise lower bound applies to all algorithms, and one uniform matching construction suffices for an upper bound. Replacing this by an eventual bound with free starting threshold makes the infimum zero whenever a strictly smaller exponent is attainable.
+
+\subsection{A transfer theorem}\label{ch2-a-transfer-theorem}
+
+Suppose \(W(x)=\sum_{m\le x}a_m\) is unavoidable work, \(a_m\ge0\), and a single algorithm uses at most \(K W(n)\) work. Let \(D(s)=\sum_m a_m m^{-s}\) and \(C_W(\epsilon)=\sup_{n\ge1}W(n)n^{-1-\epsilon}\). Then \(C_W\le C\le K C_W\) and for every \(\delta>0\),
+
+\[\frac{\delta}{1+\epsilon+\delta}D(1+\epsilon+\delta)
+\le C_W(\epsilon)\le D(1+\epsilon).\]
+
+The upper bound weights each summand. For the lower bound integrate \(D(s)=s\int_1^\infty W(x)x^{-s-1}dx\), valid by nonnegativity. The integer envelope controls real \(x\) by rounding down. If \(\ln D(1+t)\sim a/t^p\) with \(a,p>0\), choosing \(\delta=\epsilon^2\) proves \(\ln C(\epsilon)\sim a/\epsilon^p\). A polynomial factor in \(1/\epsilon\) in the upper bound does not change this conclusion. A singularity of this kind is sufficient. The hard part in another application is proving that the work is mandatory.
+
+\subsection{Example: list all unordered multiplicative partitions up to n}\label{ch2-example-list-all-unordered-multiplicative-partitions-up-to-n}
+
+Print every nondecreasing tuple of integers at least two with product at most \(n\), including the empty tuple for one. Write one word per factor and one terminator per tuple. All words fit in \(O(\log(n+2))\) bits. The parameter is the numerical limit, equivalently an explicit range of n items, not the binary length of n. A compressed generating function is a different output. For background on the classical counting problem see \href{https://www.renyi.hu/~p_erdos/1983-11.pdf}{Canfield, Erdős and Pomerance}. The estimates below are self-contained.
+
+Let \(F(s)\) count tuples with weight product to power \(-s\). Independent multiplicities give \[F(s)=\prod_{j\ge2}(1-j^{-s})^{-1}.\] For \(s=1+t\), the term of order one in \(\ln F\) is between \(1/t-1\) and \(1/t\) by integral comparison. All higher terms together are at most \(\sum_{j\ge2}\sum_{k\ge2}j^{-k}=1\). The word count transform is \[D(s)=F(s)\left(1+\sum_{j\ge2}\frac1{j^s-1}\right).\] This follows by counting copies of each factor under geometric weights. The sum is at most \(1/t+1\) by the same comparison. Thus the exact output coefficient obeys
+
+\[\boxed{\frac{\epsilon^2}{1+\epsilon+\epsilon^2}\exp(1/(\epsilon+\epsilon^2)-1)
+\le C_W(\epsilon)\le (2+1/\epsilon)\exp(1/\epsilon+1).}\]
+
+All algorithms must perform these writes. On a word RAM with unit-cost division, keep the current list on a stack. At every prefix emit it, then for each integer from the last factor (initially two) through the remaining limit, recurse with that factor appended and the remaining limit divided by it, rounded down. Every loop iteration creates one output node. Total time is within a fixed factor of the words printed, using \(O(\log n)\) stack words. Thus \(\ln C(\epsilon)=1/\epsilon+O(\ln(1/\epsilon))\) even for total RAM time. Numerical ratios below refer to output writes alone, avoiding machine-dependent factors.
+
+\subsection{Checking finite scale}\label{ch2-checking-finite-scale}
+
+The lower bound is not driven by small examples. The estimate on \(D\) optimized at \(t=1/\sqrt{\ln n}\) gives \[W(n)/n^{1+\epsilon}\le (2+\sqrt{\ln n})\exp(1+1/\epsilon-\epsilon(\sqrt{\ln n}-1/\epsilon)^2).\] For \(n=1\) use the direct count. The supremum is attained since this bound tends to zero at infinity. Comparing with the lower bound shows that every maximizing size satisfies \(\ln n\sim\epsilon^{-2}\) as \(\epsilon\downarrow0\). Indeed outside any fixed relative neighborhood of \(\epsilon\sqrt{\ln n}=1\) the quadratic loss dominates the logarithmic prefactor uniformly (on the unbounded side use \(\ln(2+u/\epsilon)\le\ln(2+1/\epsilon)+u\) for \(u\ge0\)).
+
+For a finite horizon \(N\), the coefficient instead uses \(1\le n\le N\). If the exponent decreases by \(h\), the coefficient increases by at most \(N^h\) for any fixed cost function. The same holds after taking an infimum over the same set of algorithms. Thus a \(10^{30}\) increase from \(h=0.0001\) requires \(N\ge10^{300000}\) in any such model.
+
+\subsection{Limit}\label{ch2-limit}
+
+The same generator works at every exponent. The singular coefficient here reflects the growth of necessary output. It does not demonstrate a forced switch of algorithm or a small-output computational lower bound.
+
+\topic{03}{The cost of reversible checkpointing}\label{start3}
+Working note / 17 December 2026 / No priority claim
+
+\subsection{Model and provenance}\label{ch3-model-and-provenance}
+
+Positions 1 through n form a chain. Position 0 is available for free. Start empty, toggle one pebble per move, and allow either placement or removal at i only while i-1 is present. End with just n. Write T for moves and S for the peak number of simultaneous pebbles. Space is allocated capacity, so ST is a time--space product, not the sum of live occupancy. All logs are base two except ln. No uniformity, recursion or divisibility restriction is imposed on the schedules.
+
+This models reversible execution of opaque successive steps, with their inputs needed to uncompute them. The model does not cover an implementation that can bypass the dependencies or erase intermediate results freely.
+
+\href{https://arxiv.org/pdf/math/9508218}{Knill (1995), Theorems 2.1 and 2.12} proves the exact optimum recurrence and the leading law \(n2^{(2+o(1))\sqrt{\log n}}\) for the product. \href{https://arxiv.org/pdf/2609.15062}{Yokoyama (2026), Theorem 1.1} uses a related spectral equation for the minimum-space regime. Below we use a simple, slightly weaker explicit inequality to derive the two coefficient laws and a multiplicative asymptotic for the product. These deductions are working mathematics. We have not established their novelty or independently formalized them.
+
+\subsection{A finite forbidden region}\label{ch3-a-finite-forbidden-region}
+
+Let \(F(n,S)\) be the minimum moves under the stated cap. Knill\textquotesingle s exact theorem gives \(F(1,S)=1\) for \(S\ge1\), \(F(n,1)=\infty\) for \(n>1\), and otherwise \[
+F(n,S)=\min_{1\le m<n}\big[F(m,S)+F(m,S-1)+F(n-m,S-1)\big].
+\] Its lower-bound direction is essential. Merely exhibiting a recursive strategy would be insufficient.
+
+For every real \(q>0\) put \(\rho=(1-2^{-q})^{-1/q}\) and \(p=1+1/q\). Then \[
+\boxed{T\ge n^{1+1/q}(1-2^{-q})^{(S-1)/q}.} \tag{1}
+\] Indeed induct on chain length to show \(F(n,S)\ge n^p/\rho^{S-1}\). After multiplying the recurrence by \(\rho^{S-1}\) each term in the minimum is bounded below by \((1+\rho)m^p+\rho(n-m)^p\). Minimizing over real splits gives \(n^p[(1+\rho)^{-q}+\rho^{-q}]^{-1/q}\ge n^p\), because \(1+\rho\ge2\). The base cases are immediate. Every pair below any of these curves is impossible.
+
+\subsection{A genuine trade-off between algorithms}\label{ch3-a-genuine-trade-off-between-algorithms}
+
+If a schedule family has \(T(n)\le A n^{1+\varepsilon}\) eventually, (1) implies, wherever that bound holds, \[
+S(n)\ge 1+\frac{(1-q\varepsilon)\log n-q\log A}{-\log(1-2^{-q})}.
+\] An arbitrarily large fixed A disappears after dividing by \(\log n\) and taking a lower limit. Choose \(q=1/\varepsilon-1/\ln 2\) for \(0<\varepsilon<\ln 2\). Use \(-\ln(1-u)\le u/(1-u)\) to get \[
+\liminf_{n\to\infty}\frac{S(n)}{\log n}\ \ge\
+\frac{\varepsilon}{e}2^{1/\varepsilon}(1-e\,2^{-1/\varepsilon}). \tag{2}
+\]
+
+For a matching strategy, with \(S\) slots and integer \(d\ge0\) one can cover every length up to \(\sum_{j=0}^{d}\binom{S-1}{j}\) in at most \(n2^d\) moves. Proof by induction on S. For one slot or d zero, length one suffices. Split into a left part of capacity \((S-1,d-1)\) and a right part of capacity \((S-1,d)\), using Pascal\textquotesingle s identity. For any length at least two within the total, choose both lengths positive within these capacities. Compute the left checkpoint, run the right schedule with that checkpoint as its base, then undo the left schedule while holding the result. Left moves count twice and each meets the smaller budget. This proves the claim, even for incomplete final blocks.
+
+It suffices to take \[
+S=d+\left\lceil(d!\,n)^{1/d}\right\rceil\qquad(d\ge1),
+\] since \(\binom{S-1}d\ge(S-d)^d/d!\). Set \(d=\lfloor\varepsilon\log n\rfloor\) for large n. This gives \(T\le n^{1+\varepsilon}\) and by Stirling, \[
+\limsup S/\log n\le \varepsilon+(\varepsilon/e)2^{1/\varepsilon}.
+\] Use any valid finite-size schedules for earlier lengths. Consequently the infimum of the limsup space coefficient among all families with time \(O(n^{1+\varepsilon})\) is asymptotic to \((\varepsilon/e)2^{1/\varepsilon}\) as \(\varepsilon\downarrow0\). Here the limit in n is taken first. This is a constraint on actual choices of time and memory, even with arbitrary finite exceptions.
+
+\subsection{A sharp price for a single combined resource}\label{ch3-a-sharp-price-for-a-single-combined-resource}
+
+Let \(P(n)=\min ST\) over all schedules. Write \(x=\log n\) and \(a=\sqrt{x}\). We obtain \[
+\boxed{P(n)\sim \frac1e\,n\sqrt{\log n}\,2^{2\sqrt{\log n}}.} \tag{3}
+\] For the upper bound take \(d=\lceil a\rceil\) in the preceding construction. Then \(d+x/d=2a+(d-a)^2/d=2a+o(1)\) and \((d!)^{1/d}\sim d/e\). Multiplication gives the upper bound.
+
+For the lower bound, given any actual \(S\ge2\), choose the unique real \(q\ge1\) with \(S=q2^q\). From (1), \[
+ST/n\ge q\,2^{q+x/q}(1-2^{-q})^{2^q}.
+\] The last factor is at least \(1/4\) and tends to \(1/e\) as \(q\to\infty\). Indeed \(y\ln(1-1/y)\) increases to \(-1\) for \(y\ge2\). For \(1\le q<a/2\) the exponential part is at least \(2^{5a/2}\), more than enough. For \(q\ge a/2\) the last factor tends to \(1/e\) uniformly. The global minimum over \(q>0\) of \(q\,2^{q+x/q}\) occurs at \(q_*=\sqrt{x+1/(4\ln^2 2)}-1/(2\ln 2)=a+O(1)\) by differentiation. Its value is asymptotic to \(a2^{2a}\). This proves (3).
+
+\subsection{The all-size coefficient}\label{ch3-the-all-size-coefficient}
+
+Define \(C(\varepsilon)=\sup_{n\ge1}P(n)/n^{1+\varepsilon}\). Then \[
+\boxed{C(\varepsilon)\sim\frac{2^{1/\varepsilon}}{e\varepsilon}.} \tag{4}
+\] Indeed write \(a=\sqrt{\log n}\). The real function \(a2^{2a-\varepsilon a^2}\) peaks at \(a=(1+\sqrt{1+2\varepsilon/\ln 2})/(2\varepsilon)=1/\varepsilon+O(1)\), where \(2a-\varepsilon a^2=1/\varepsilon-\varepsilon(a-1/\varepsilon)^2\). The integer \(n=2^{\lfloor\varepsilon^{-2}\rfloor}\) gives the same asymptotic value. In applying (3), bound its relative error uniformly after a fixed threshold. The finitely many earlier lengths contribute a bounded amount. This is the finite Legendre--Fenchel calculation with the leading factor retained.
+
+Unlike (2), (4) is an all-size inequality. If the guarantee need only hold after an arbitrary starting threshold, every positive coefficient works for fixed positive epsilon. The two theorems answer different questions. With unlimited memory, the optimal time alone is only \(2n-1\) by placing the whole chain then removing all intermediate pebbles in descending order. The price depends on what one charges.
+
+\subsection{A finite example without asymptotic extrapolation}\label{ch3-a-finite-example-without-asymptotic-extrapolation}
+
+For \(\varepsilon=1/100\) take \(n=2^{10000}\). Then \(C\ge q\,2^{q+10000/q-100}(1-2^{-q})^{2^q}\) for the optimizing schedule. If \(q<50\) this exceeds \(50\cdot 2^{148}\) since the product without the last factor decreases on \([1,50]\). Otherwise the last factor exceeds \(0.36\) by \(-\ln(1-u)\le u/(1-u)\). For \(q\ge90\) use \(q+10000/q\ge200\) to get \(C>90\cdot 0.36\cdot2^{100}>4\cdot10^{31}\). For \(50\le q<90\) the extra exponent \((q-100)^2/q\) exceeds one, so the same conclusion follows. This enormous chain length witnesses an inequality, not a realistic machine size.
+
+\subsection{Checks}\label{ch3-checks}
+
+Run python3 check.py to compare the recurrence against direct breadth-first exploration of all reachable configurations for all 78 capacity/length pairs through length 12. The script also checks integer instances of (1) and the constructive bound and writes finite.csv. Run python3 plot.py with Matplotlib and NumPy for the diagram. These are finite checks, not formal proof verification.
+
+\topic{04}{From chains to arbitrary memory}\label{start4}
+Research note / 17 December 2026 / Working proofs, no priority claim
+
+\textbf{Main conclusion.} Even for a one-bit decision with garbage allowed, a classical reversible circuit evaluating a chain of independent random tables in at most \(O(n^{1+\varepsilon})\) queries needs memory of order \(\varepsilon 2^{1/\varepsilon}\log_2 n\) table words in the small-\(\varepsilon\) limit. The circuit can encode memory however it likes. The same order holds for long, bounded-width branching computations defined below. This is an oracle theorem. It gives no such conclusion for explicit arithmetic functions.
+
+\subsection{Why an exponential appears}\label{ch4-why-an-exponential-appears}
+
+Use base-two logs. Let \(F(n,S)\) be minimum moves on a chain starting empty and ending with only vertex \(n\), with room for \(S\) pebbles. Placing and removing both require all parents. Sources have no prerequisites. \href{https://arxiv.org/pdf/math/9508218}{Knill\textquotesingle s exact theorem} gives the split cost \[F(m,S)+F(n-m,S-1)+F(m,S-1)\] minimized over interior cuts. The third term is the cost of dismantling the prefix while the result occupies a slot. The exact theorem is what makes this charge apply even to interleaved schedules.
+
+For intuition, in the constructive recursion each extra level of repeated work doubles a time allowance. With \(d\) such levels and \(S\) slots one can cover \(\sum_{i=0}^d\binom{S-1}{i}\) steps. At \(d\approx\varepsilon\log n\), the dominant scale \((eS/d)^d\approx n\) requires \(S/d\approx 2^{1/\varepsilon}\). This capacity argument is an upper construction. The separate universal lower bound from the chain proof is, for every \(q>0\), \[F(n,S)\ge n^{1+1/q}(1-2^{-q})^{(S-1)/q}.\] Taking logs, if time is at most \(A n^{1+\varepsilon}\) then \[S\ge 1+\frac{(1-q\varepsilon)\log n-q\log A}{-\log(1-2^{-q})}.\] Define \(L_\varepsilon=(\varepsilon/e)2^{1/\varepsilon}(1-e2^{-1/\varepsilon})\) and \(U_\varepsilon=\varepsilon+(\varepsilon/e)2^{1/\varepsilon}\) for \(0<\varepsilon<\ln 2\). Taking \(q=1/\varepsilon-1/\ln 2\) yields a liminf lower bound \(L_\varepsilon\) on \(S/\log n\). The construction achieves limsup at most \(U_\varepsilon\). Take \(n\) to infinity first. These are memory coefficients at a time budget, not mandatory leading constants in time alone.
+
+\subsection{A graph sandwich}\label{ch4-a-graph-sandwich}
+
+Let \(G\) have \(n\) vertices with unique sink \(z\), a path of \(h\) vertices ending there, and a topological order with at most \(w\) live values after each prefix. A value is live if some child is still ahead or if it is the designated output. Write \(F_G\) for the clean optimum. Then \[F(h,S)\le F_G(S)\le F(n,\lfloor S/w\rfloor).\]
+
+\textbf{Lower bound.} Keep just moves on the path. All its predecessor constraints still hold.
+
+\textbf{Upper bound.} Write \(B_i\) for the live set after step \(i\), with \(B_0=\varnothing\). Represent a set of chain checkpoints \(I\) by the union of \(B_i\) for \(i\in I\). Toggling \(i\) requires \(i-1\) present (or the empty base). Since \(B_i\subseteq B_{i-1}\cup\{i\}\), at most vertex \(i\) changes in the union, and all its parents are in \(B_{i-1}\). Skip null moves. This works even when snapshots overlap. The final set is \(\{z\}\).
+
+Thus for \(h\ge c n\) with fixed \(c>0\), the optimal logarithmic memory coefficient lies between \(L_\varepsilon\) and \(wU_\varepsilon\). An example is a chain of diamonds, each applying two different operations to the previous result and merging them. Here \(n=3r+1\), \(h=2r+1\), \(w\le3\).
+
+\textbf{A sharper width result.} Take \(n\) layers of \(w\) vertices, every possible edge between consecutive layers, and require the entire last layer as clean output. For arbitrary, even growing, \(w\), the optimum satisfies \[\sum_{j=1}^w F(n,\lfloor S/j\rfloor)\le T_{\min}(S)\le w F(n,\lfloor S/w\rfloor).\] For threshold \(j\), mark layers containing at least \(j\) pebbles. A crossing requires the entire preceding layer, hence projects to a legal chain move. Each actual move crosses exactly one threshold. For the upper bound toggle whole layers. If \(T\le Aw n^{1+\varepsilon}\), some threshold \(j\ge(1-\delta)w\) has at most \((A/\delta)n^{1+\varepsilon}\) moves for any fixed \(0<\delta<1\). Apply the chain bound then send \(\delta\) to zero. The optimal coefficient of \(w\log n\) lies between \(L_\varepsilon\) and \(U_\varepsilon\) even for schedules that split layers arbitrarily.
+
+\subsection{From arbitrary reversible memory to a graph schedule}\label{ch4-from-arbitrary-reversible-memory-to-a-graph-schedule}
+
+The incompressibility idea has important precedent in \href{https://arxiv.org/pdf/1708.08480}{Frank and Ammer, Section 5}. Here is a finite counting argument for independent tables on any single-sink DAG.
+
+For each vertex \(v\) give an independent uniformly random function \(f_v\) from tuples of parent words to a \(b\)-bit word. Sources have an empty tuple. Define \(x_v=f_v((x_u)_{u\to v})\). Ask for the first bit of \(x_z\). A classical reversible circuit has \(s\) mutable bits, fixed initial state and \(Q\ge1\) query slots. Each query XORs a table entry into a target, preserving the vertex and address. Vertex and address may depend on the state. Fixed wiring can also designate the table. Allow arbitrary table-independent permutations between queries, unlimited nonuniform design independent of the sampled tables, and arbitrary final garbage. All changing controls and query registers count. Time here counts queries alone.
+
+\textbf{Finite theorem.} Let \(D=b-\log(nQ)>0\) and choose integer \(k\ge1\). If \[nQ2^{-b}+2(Q+1)2^{s-kD}<1/6\] and success probability is at least \(2/3\), then \[F_G(2k-1)\le 2Q-1.\] Independent random coins fixed before computation are allowed by averaging.
+
+\textbf{Proof.} Sample all labels independently, plus independent filler tables. Overwrite each correct parent address with its label. This gives exactly the independent random table distribution by topological exposure. Condition on the fillers for counting. Call a query a hit when it uses the correct tuple for its vertex. With probability at least \(1/6\) the sink is hit, since on runs without a sink hit the output is independent of the fair sink bit (fix everything else and vary the sink label).
+
+Stop at the first sink hit. For each vertex, its own hits divide the sequence of states into intervals, with a hit separating its before and after states. Mark the vertex throughout an interval if some child is hit in it. A child hit has both adjacent states in that interval. Also mark the sink just after its first hit. Only the queried vertex can change marking, and if it does all its parents are marked. Thus the marks form a visiting schedule provided the initial state is unmarked.
+
+An initial mark implies a child hit before any hit to its parent \(v\). Given every other label, guess the vertex and time of the first such child hit for it. Simulate from the start, treating queries involving an unknown parent as misses until that time. No hit producing the missing label is needed. Read the omitted word from the specified address. Counting descriptions bounds the probability by \(nQ2^{-b}\).
+
+At any cut, each marked nonsink has a witnessing child hit either ahead or behind in its interval. For a fixed direction, if at least \(k\) such vertices exist, retain the state at the cut, omit their \(k\) labels, and record each omitted vertex and its nearest witnessing time in that direction. This identifies the missing labels uniquely. Simulate forward or invert from the cut, using the self-inverse queries. At a recorded query recover all labels listed for it from the unchanged address before applying the XOR. Until recovery, no hit producing an unrecovered word can occur, by the interval definition. A query involving a still unknown parent must be a miss unless it is the recorded first encounter in that direction. Use the filler on misses. These rules also handle simultaneous recoveries and shared parents.
+
+There are at most \(2(Q+1)2^s(nQ)^k2^{(n-k)b}\) descriptions over directions and cuts (the event is empty if \(k>n\)). Divide by \(2^{nb}\). Under the displayed condition some sink-hitting execution avoids both bad events. It has at most \(2(k-1)\) nonsink marks at every cut. Keep the sink at its first placement and undo all preceding moves. The sink has no children, so this is legal and uses at most \(2k-1\) slots and \(2Q-1\) moves. This proves the claim.
+
+\textbf{Consequence.} Take \(b/\log n\to\infty\) and polynomial \(Q\). Choose \(k=1+\lfloor(s+\log(24(Q+1)))/D\rfloor\). The condition holds for large \(n\). For \(h\ge cn\) and \(Q=O(n^{1+\varepsilon})\), \[\liminf_{n\to\infty}\frac{s}{b\log n}\ge L_\varepsilon/2.\] Conversely, implement the union schedule with one word per occupied slot, fixed query wiring, and XOR into a zero word on placement or its occupied word on removal. This achieves limsup at most \(wU_\varepsilon\). For fixed width this pins down the order. The factor two comes from decoding in two directions. We have not shown it is necessary.
+
+The tables are external inputs accessed by queries. Their total description can be enormous. This theorem concerns the number of dependent operations, not the bit length of the complete tables. In-place invertible steps with cheap inverses evade the obstruction, as does unrestricted erasure. No quantum or ordinary 3SUM lower bound follows.
+
+\subsection{An algebraic consequence without oracles}\label{ch4-an-algebraic-consequence-without-oracles}
+
+\href{https://doi.org/10.1007/s00037-021-00201-y}{De Rezende, Meir, Nordström and Robere, Theorem 3.1} identify minimum Nullstellensatz refutation size at degree \(S\) with one plus the shortest empty-to-empty reversible schedule visiting the sink under cap \(S\), over every field, also for multilinear proofs. Use their size convention. For a chain the axioms are \(1-x_1\), \(x_i(1-x_{i+1})\), and \(x_n\), with Boolean axioms as appropriate. They assert an impossible propagation of truth.
+
+Write \(M_G(S)\) for this minimum size. A shortest visit can be followed by its reverse. Keeping the sink instead of undoing its placement costs at most one additional slot during the return. Conversely a clean schedule followed by its reverse visits the sink. Thus \[F(h,S+1)+2\le M_G(S)\le 2F(n,\lfloor S/w\rfloor)+1.\] In particular on chains the optimal degree coefficient for size \(O(n^{1+\varepsilon})\) is asymptotic to \((\varepsilon/e)2^{1/\varepsilon}\) as \(\varepsilon\downarrow0\). This covers all certificates in that proof system, even with arbitrary cancellations. Degree is a proof resource, not hardware memory.
+
+\subsection{What remains open in this analysis}\label{ch4-what-remains-open-in-this-analysis}
+
+Can coding beat the chain coefficient by any constant factor in the oracle model? Can we replace independent tables by short explicit descriptions and still force the same trade-off? The second question needs a lower bound against shortcuts exploiting the description. Long dependency paths in one chosen implementation cannot prove that.
+
+\topic{05}{When an algorithm must reread}\label{start5}
+Working proofs / 17 December 2026 / All logarithms base two unless marked ln. No priority claim.
+
+\subsection{An explicit filter with a finite memory--rereading frontier}\label{ch5-an-explicit-filter-with-a-finite-memoryrereading-frontier}
+
+A stream of \(n=2^m\) words of \(b\) bits arrives one word at a time. Before the next word arrives, output
+
+\[y_t=\bigoplus_{j\ge0:\ 2^j\le t} x_{t-2^j},\qquad 0\le t<n.\]
+
+This is online convolution with a sparse, fixed impulse response. Its entire specification is ``XOR the samples delayed by powers of two.'' No random function or supplied coefficient table is needed. Even \(b=1\) works.
+
+\textbf{Model.} The original stream remains in a read-only archive. Each reread returns one addressed past word. Only \(s\) bits can persist between arrivals, including any data-dependent control, clocks, or indices. The round number and program are free. Within a round arbitrary computation and temporary storage are free. Outputs are write-only. Let \(S=s/b\) and let \(R\) count total rereads. This is a model of retained information and access to raw data. Writable external summaries would define another model.
+
+\textbf{Theorem.} For every exact algorithm, on independent uniform input words,
+
+\[\boxed{\mathbb E R\ \ge\ \sum_{L=1,2,4,\ldots,n/2}\frac{n}{2L}(L-S)_+.}\]
+
+For every input, a buffer of the latest \(\lfloor S\rfloor\) words achieves
+
+\[R\ \le\ \sum_{L=1,2,4,\ldots,n/2:\ L>S}(n-L).\]
+
+The lower bound also applies to zero-error randomized algorithms by fixing their coins. No assumption is made that the internal representation is linear, reversible, or a collection of input words.
+
+\subsubsection{Proof}\label{ch5-proof}
+
+Consider two consecutive blocks of length \(L\), a power of two. Reveal all inputs outside the first block to a decoder. The unknown first block contributes to the next block\textquotesingle s answers through the matrix
+
+\[M_{ij}=[L+i-j\text{ is a power of two}],\qquad 0\le i,j<L.\]
+
+Every diagonal entry is one. Below the diagonal the lag is strictly between \(L\) and \(2L\), so the entry vanishes. Thus the matrix is invertible over the binary field. For four words it is
+
+\[
+\begin{pmatrix}
+1&0&1&1\\
+0&1&0&1\\
+0&0&1&0\\
+0&0&0&1
+\end{pmatrix}.
+\]
+
+The decoder can reconstruct the entire first block by back-substitution. Its conditional entropy before seeing any state or rereads is \(bL\) bits.
+
+Give the decoder the state at the boundary and, in order, just the replies to rereads from the first block during the second. It can simulate every step. It knows which addresses are requested, since it has the state, all outside inputs and previous replies. For fixed state and outside inputs the valid reply strings are prefix-free because the simulation determines when the block ends. Hence if \(r\) such reads occur, the state and replies convey at most \(s+b\mathbb E r\) bits on average. Equivalently apply the prefix-code bound to the fixed-width state followed by the replies. Therefore \(\mathbb E r\ge (L-S)_+\).
+
+Split the whole stream recursively into equal halves. At every internal node the previous argument applies to its two children. Each reread has a source time and a later request time. Their lowest common ancestor in the splitting tree is the unique node to which this reread is charged. There is no double counting. Summing proves the claim. The upper bound follows by reading every missing lag directly.
+
+\textbf{Errors.} If each output word has error probability at most \(p\le1/2\) on the chosen distribution, give the decoder the coins as well. By the per-word Fano bound and subadditivity the same proof replaces \(L-S\) by \(L[1-(H_2(p)+p\log(2^b-1))/b]-S\), inside the positive part. Here \(H_2\) is binary entropy. This needs no independence of the errors.
+
+\subsubsection{What this prices}\label{ch5-what-this-prices}
+
+For \(S=2^a\le n/2\) put \(d=\log(n/S)\). The lower bound becomes \(n(d-2)/2+S\) and the buffer uses \(n(d-2)+2S\) rereads. Thus the elementary upper bound is exactly twice the lower bound whenever they are positive. In particular zero rereads require and suffice to have \(n/2\) words. For arbitrary real \(S\ge1\) the lower bound implies \(S\ge n\,2^{-2-2\mathbb E R/n}\) when \(S\le n/2\) (see the calculation below).
+
+Indeed take \(B=2^{\lfloor\log S\rfloor}\), \(u=S/B\in[1,2)\). The exact lower sum is \(n(\log(n/B)-1-u)/2+S\). Since \(\log u\ge u-1\) on this interval, it is at least \(n(\log(n/S)-2)/2+S\).
+
+This forces a cost for information about the data. It does not require any particular named intermediate variable to be materialized. It is a bandwidth trade-off, not a singularity in the time exponent.
+
+\textbf{Provenance.} \href{https://arxiv.org/pdf/1101.0768}{Clifford and Jalsenius, §2.3.2 and Lemma 11} use this power-of-two kernel and information transfer for online convolution. Their recovery number counts individually isolated entries. The full triangular matrix suffices for joint recovery here. The explicit retained-state versus raw rereads formulation above is a deduction in a different model.
+
+\subsection{Preserving the exponent singularity with one ordinary array}\label{ch5-preserving-the-exponent-singularity-with-one-ordinary-array}
+
+Take \(n=2^m\), \(N=n^3\), \(b=\log N\). The input is a read-only array of \(N\) addresses in \(0,N)\). Starting from address zero follow \(n\) pointers and return the low bit of the final address. This is a total function, including inputs with cycles.
+
+Allow a classical reversible program with \(s\) mutable bits, fixed initial state, and \(Q\) random-access reads. A read XORs the addressed word into a target and preserves the address. Allow arbitrary input-independent permutations between reads, arbitrary garbage at the end, and coins chosen independently. Count all mutable registers. Assume at least \(2/3\) success on uniformly random arrays. The result also holds with worst-case correctness. Free access to the input other than through reads is excluded. The problem has an ordinary polynomial-size input, but the read operation is still exactly the reversible lookup primitive.
+
+Let \(F(n,S)\) be the clean reversible chain optimum from {[}the chain proof. For any positive integer \(k\), if
+
+\[\frac{n(n-1)}{2N}+\frac{nQ}{N}+2(Q+1)2^s\left(\frac{nQ}{N}\right)^k<1/6,\]
+
+then \(F(n,2k-1)\le2Q-1\).
+
+\textbf{Proof.} Couple a uniform random array to independent uniform words \(x_1,\ldots,x_n\), with \(x_0=0\). Set \(A[x_{i-1}]=x_i\) until an address repeats, then leave all unassigned locations filled by independent uniform filler. This is lazy sampling of a uniform array. Failure of distinctness among \(x_0,\ldots,x_{n-1}\) costs at most the first displayed term. The final word need not be distinct. On distinct paths the chance of success without reading \(x_{n-1}\) is at most \(1/2\) unconditionally, because the low bit of \(x_n\) is independent of everything seen before that read.
+
+Fix the independent fillers and coins for counting. Stop at the first read of \(x_{n-1}\). Call a read of \(x_{i-1}\) a hit to position \(i\). Between successive hits to \(i\), including the initial and terminal intervals, mark \(i<n\) throughout the interval if it contains a hit to \(i+1\). Each hit separates the before and after states for its own position. Mark \(n\) just after its first hit. Only position \(i\) can change mark at a hit to \(i\), and its predecessor is then marked if \(i>1\).
+
+An initial mark implies that some \(x_i\) was addressed before it was produced. Omit \(x_i\), specify \(i\) and its first such read time, and simulate from the start until the address reveals it. This costs at most \(nQ/N\) in probability.
+
+At a cut, if \(k\) marked nonsink positions have witnesses in the same direction, record that direction, the cut, the state, and \(k\) pairs of omitted indices and nearest witnessing read times in that direction. Keep the other labels. Simulate in the indicated direction. Recover an omitted word from the address at its recorded time before processing the read. Until then its address cannot have been queried in that direction, and no hit producing its value can occur before recovery, by the marked interval definition. Thus the decoder can use known path entries and otherwise the filler. Distinctness makes the association unambiguous. Backward simulation works because all intervening operations are invertible and each read preserves its address. The number of descriptions divided by \(N^n\) is at most the third displayed term. This counting uses the original independent labels, without conditioning them on distinctness.
+
+Some successful sink-hitting run therefore avoids all bad events. It starts unmarked and has at most \(2(k-1)\) nonsink marks at each cut. Keep the sink and undo earlier moves. This yields the asserted clean schedule. The argument adapts the incompressibility technique of \href{https://arxiv.org/pdf/1708.08480}{Frank and Ammer, §5} and the earlier DAG note.
+
+\subsubsection{Consequence}\label{ch5-consequence}
+
+Let \(0<\varepsilon<\ln 2\), \(Q=O(n^{1+\varepsilon})\), and put \[L_\varepsilon=(\varepsilon/e)2^{1/\varepsilon}(1-e2^{-1/\varepsilon}),\qquad U_\varepsilon=\varepsilon+(\varepsilon/e)2^{1/\varepsilon}.\] Choose \(k=1+\lfloor(s+\log(24(Q+1)))/\log(N/(nQ))\rfloor\) for large \(n\). The finite condition holds. Since \(\log(N/(nQ))\ge(1-\varepsilon)\log n-O(1)\), the chain inequality, based on \href{https://arxiv.org/pdf/math/9508218}{Knill\textquotesingle s recurrence}, gives
+
+\[\boxed{\liminf\frac{s}{b\log n}\ge\frac{1-\varepsilon}{6}L_\varepsilon.}\]
+
+Conversely the clean chain construction has limsup at most \(U_\varepsilon\) in these units. Wire the scheduled checkpoint slots to the address and target registers, using one additional zero base word. Thus the optimal coefficient grows as \(\Theta(\varepsilon 2^{1/\varepsilon})\) as \(\varepsilon\) decreases to zero, taking the large-\(n\) limit first.
+
+In actual input words the time bound is \(O(N^{(1+\varepsilon)/3})\). The cubic address space is consequential. This does not prove near-linear-time hardness measured in the full array length. Nor does it show the same exponential law for a short arithmetic recurrence. The two results address different parts of that goal.
+
+\topic{06}{Storing partial answers}\label{start6}
+Working note / 17 December 2026 / No priority claim
+
+A one-line online problem admits two different results. First, the leading term of the read cost is unavoidable for arbitrary algorithms. Second, a structured schedule can exploit XOR coding to save a linear number of reads. We characterize exactly which savings are possible for a specified class of schedules.
+
+\subsection{Model}\label{ch6-model}
+
+At time \(t=0,\ldots,n-1\) receive a fresh \(b\)-bit word \(x_t\), then emit
+
+\[y_t=\bigoplus_{d\in\{1,2,4,\ldots\},\ d\le t} x_{t-d}.\]
+
+Only \(Sb\) bits of data-dependent state persist between rounds. The time index and input-independent program are free. Within a round computation and scratch space are free. Past inputs are in a read-only archive, with each addressed retrieval costing one word. Outputs cannot be read back. The objective is exact computation. Uniform independent input words give a lower bound on worst-case cost. All logs are base two.
+
+The filter and information-transfer technique come from \href{https://arxiv.org/pdf/1101.0768}{Clifford and Jalsenius, §2.3.2}. Our archive model differs from their cell-probe model. See the earlier note for the basic adjacent-block argument. The deductions below have not been formally verified or checked for priority.
+
+\subsection{A sharper bound against every algorithm in the model}\label{ch6-a-sharper-bound-against-every-algorithm-in-the-model}
+
+Take \(n,S\) powers of two, \(1\le S\le n/2\). The rolling buffer costs
+
+\[B=\sum_{L=2S,4S,\ldots,n/2}(n-L)=n(\log(n/S)-2)+2S.\]
+
+An empty range contributes zero. For each listed delay choose \(k_{2S}=2S\) and \(k_L=L/2\) thereafter. Then every algorithm, including adaptive and nonlinear ones, satisfies
+
+\[\boxed{\mathbb E R\ge D:=\sum_L (n-L)(1-S/k_L)\ge B-3n/2.}\]
+
+\textbf{Proof.} At delay \(L\) partition the output times \([L,n)\) into aligned blocks \([a,a+k)\) of length \(k=k_L\). Pair each with \([a-L,a-L+k)\). The source precedes the output block. With every other input known, the matrix from these source words to these answers has entries \([L+i-j\text{ is a power of two}]\). It is upper triangular with diagonal one because \(k\le L\). Thus all \(k\) independent words can be recovered.
+
+The state just before the output block and the replies to probes into the paired source block suffice to simulate these answers. Given all outside inputs and the state, the sequence of such replies is prefix-free because the simulation determines when it stops. The entropy bound gives at least \(k-S\) expected reads in this rectangle. This works for adaptive addresses and variable reply lengths. One can fix independent coins for zero-error algorithms.
+
+\textbf{Why the rectangles do not overlap.} Fix a request time \(t\) in a larger delay\textquotesingle s block starting at \(a\). For any smaller charged delay \(L'\), its block length divides \(k\), so its output block starts at or after \(a\). Its source starts at or after \(a-L'\ge a-L/2\). The larger source ends, exclusively, at \(a-L+k=a-L/2\). Thus no read is charged twice. Summing proves the first inequality. The loss from \(B\) is bounded by \(n(1/2+1/2+1/4+1/8+\cdots)=3n/2\).
+
+In particular, as \(n/S\to\infty\),
+
+\[R_{\rm opt}=n\log(n/S)+O(n),\qquad R_{\rm opt}/B\to1.\]
+
+This holds both for optimal expected cost under uniform inputs and for optimal worst-case cost. It sharpens the earlier factor-two bound. Inverting, a budget of \(rn\) reads forces \(S\ge n2^{-r-7/2}\) for these dyadic sizes. With \(S\) rounded up to the next power of two the analogous general-capacity bound loses at most another factor two. This is an exponential memory--bandwidth relationship, not a singularity in a runtime exponent.
+
+\subsection{Exact characterization of a class of coded schedules}\label{ch6-exact-characterization-of-a-class-of-coded-schedules}
+
+Here \(n\ge2S\) need not be a power of two, and \(S\) is a power of two. At delays \(4S,8S,\ldots\) read each due word at its output time. At delay \(2S\), fix a set \(A\subseteq\{0,\ldots,n-2S-1\}\) of source indices for which the read will be omitted. Read all remaining delay-\(2S\) words at their due times. No other rereads are allowed. The internal encoding is arbitrary.
+
+\textbf{Theorem.} Such a schedule is feasible exactly when no two elements of \(A\) differ by a power of two at most \(S\).
+
+The matrix behind both directions is \[M_{rc}=[S+r-c\text{ is a power of two}],\qquad 0\le r,c<S.\] Write \(M=I+N\). Every nonzero entry of \(N\) is at least \(S/2\) places above the diagonal, so \(N^2=0\). Over XOR this gives \(M^{-1}=M\). For \(S=1\) simply use \(M=I\).
+
+\subsubsection{Necessity, even for nonlinear encodings}\label{ch6-necessity-even-for-nonlinear-encodings}
+
+Suppose \(i<j\) are saved indices and \(d=j-i\) is a power of two at most \(S\). Cut just before round \(t=j+S\). Reveal every input except \(x_i\) and the \(S\) words \(X=(x_j,\ldots,x_{j+S-1})\). During rounds \(t\) through \(t+S\) inclusive, no scheduled reread reveals any of these unknowns. Indeed delay \(2S\) reaches at most index \(j\), with \(i,j\) skipped, and larger delays reach strictly before \(i\).
+
+Subtract known contributions. The first \(S\) answers are \(MX+e_{S-d}x_i\). The next answer is \(x_j\) because its short delays reach only indices at least \(t\). Multiplication by \(M^{-1}\) recovers \(X\) except for a known vector times \(x_i\). Its first coordinate is \(x_j\oplus x_i\) since \(M_{0,S-d}=1\). Thus the answers recover all \(S+1\) unknown words. The state had room for only \(S\). This is impossible by counting.
+
+\subsubsection{Sufficiency by storing partial answers}\label{ch6-sufficiency-by-storing-partial-answers}
+
+At the start of round \(t\) store \(S\) words \(P_0,\ldots,P_{S-1}\) for output times \(t,\ldots,t+S-1\). They contain contributions from all past inputs at delays at most \(S\), plus the saved delay-\(2S\) contributions whose due times lie in the window. Use zero for negative input indices.
+
+Output \(P_0\) XOR the scheduled reads. To advance the window we need a saved contribution to the newly entering last slot precisely if \(i=t-S\in A\). In this case compute
+
+\[z=P_0\oplus\bigoplus_{d=1,2,4,\ldots<S}P_{S-d}.\]
+
+This is row zero of \(M^{-1}\) applied to the partial answers. The short-delay part yields \(x_i\). An older saved contribution could contaminate the selected entries only from indices \(i-S\) or \(i-d\) for powers \(d<S\). The conflict condition excludes all of them. So \(z=x_i\). In all other cases set \(z=0\).
+
+Shift left, append \(z\), then XOR the new input \(x_t\) into slots \(d-1\) for all power-of-two delays \(d\le S\). This restores the invariant. The only persistence is the \(S\) partial answers.
+
+\subsubsection{Exact best fixed mask}\label{ch6-exact-best-fixed-mask}
+
+For \(S\ge2\), differences one and two are forbidden. At most one of any three consecutive indices can be saved. Multiples of three attain the bound since no power of two is divisible by three. For \(S=1\), take even indices. Thus the optimum within this class is
+
+\[\boxed{B-\left\lceil\frac{n-2S}{3}\right\rceil\quad(S\ge2),\qquad B-\left\lceil\frac{n-2}{2}\right\rceil\quad(S=1),}\]
+
+where for general \(n\) use \(B=\sum_{S<L<n,\ L\text{ a power of two}}(n-L)\).
+
+\textbf{Example.} At \(n=8,S=2\) save indices 0 and 3, reading only \(x_1\) at time 5 and \(x_2\) at time 6. The general lower bound is two, so this point is globally exact. Before round 2 the state is \((x_0\oplus x_1,x_1)\). XORing these slots recovers \(x_0\) just in time to add it to the forthcoming answer at time 4.
+
+\subsection{Moving reads beats the best fixed mask}\label{ch6-moving-reads-beats-the-best-fixed-mask}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+n
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+S
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Universal lower bound
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Best construction here
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rolling buffer
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+4 & 1 & 1 & 1 & 2 \\
+8 & 2 & 2 & 2 & 4 \\
+16 & 4 & 4 & 4 & 8 \\
+32 & 4 & 20 & 32 & 40 \\
+1,048,576 & 1,024 & 6,839,296 & 8,041,813 & 8,390,656 \\
+\end{longtable}
+}
+
+Implementation uses basis vectors to check every bit pattern by linearity for 66 dyadic parameter pairs through length 2,048. Mask checks compare the conflict criterion with cut ranks of the effective matrix after subtracting scheduled reads, for 40,955 cases. These are finite sanity checks, not a proof for nonlinear encodings.
+
+At \(n=16,S=4\) the best fixed mask costs five. The following schedule attains the universal lower bound of four. Index both inputs and rounds from zero.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Round
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Read input
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Ordinary delay-eight deadline
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Correction mask (hex)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+9 & 0 & 8 & 1600 \\
+10 & 3 & 11 & 5c00 \\
+11 & 7 & 15 & 9800 \\
+12 & 5 & 13 & 7000 \\
+\end{longtable}
+}
+
+\textbf{Certificate.} Represent each input word by a 16-bit column whose bit \(t\) says whether the word contributes to answer \(t\). The desired column \(C_i\) has bits at \(i+1,i+2,i+4,i+8\) within range. On original arrival use \(C_i\) XOR its correction mask (zero for inputs outside the table). When reread, inject the correction mask times that word. Each mask is zero before its injection time. The contributions therefore sum to exactly the desired answers, including answers already emitted.
+
+After round \(t\), delete coordinates through \(t\) of all columns injected so far. Their binary ranks for \(t=0,\ldots,15\) are
+
+\begin{verbatim}
+1 2 3 4 4 4 4 4 4 4 4 4 3 2 1 0
+\end{verbatim}
+
+Why does this suffice? The vector of future contributions from all injections to date belongs to the span of the remaining columns, separately for each bit of a word. Store its coordinates in a predetermined basis. At the next arrival expand it in temporary memory, add the injections, emit the current answer, and recompress the suffix. Basis choices depend only on the schedule. Thus four persistent words suffice. Executable certificate checks every rank and output coefficient.
+
+The schedule uses a late reread of \(x_0\) even though its last required output was at time 8. The reread cancels contributions to later answers, allowing the earlier state to have lower rank. This is why restricting reads to their apparent deadlines loses a full read here.
+
+\textbf{Open direction.} Can \(n=4S\) always be done in exactly \(S\) reads for dyadic \(S\)? The cases \(S=1,2,4\) attain it. Beyond this line, the leading term is settled in the large-ratio regime, but the optimal additive linear term remains undetermined by these arguments.
+
+\topic{07}{What the 3SUM bounds measure}\label{start7}
+17 December 2026 / Working analysis of \href{https://github.com/LSpinoti/3sum-bound/tree/ed5aa45c3e3636a1e04d7ddba72863fae1351e86}{Spinoti\textquotesingle s proof extending Tao He}. The adaptations below have not been formalized in Lean or independently reviewed.
+
+\begin{center}\includegraphics[width=\linewidth]{3sum-frontier/frontier.png}\end{center}
+
+For each target \(\alpha\) minimize the sufficient coefficient \(C\) in the specified bound \(t(n)\le C n^a\), \(a<\alpha\), \(n\ge1\). Here \(t\) is the intermediate cost parameter of \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Offset/FinishLift.lean\#L60}{FinishLift}. The inner tensor rates are fixed. Flat segments represent the same minimum budget, not distinct Pareto points.
+
+The \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Boost/CompTime.lean\#L26}{compiler} uses further constants \(d,k\) from a program realization. Its multiplier includes \((C+1)(1/(\delta\ln2)+2)^k+d+10\) where \(\delta=(\alpha-a)/(k+1)\). These constants can change with the algorithm. No full instruction count, memory bound, or practical crossover follows. Minimizing the intermediate budget may leave very little slack for the compiler.
+
+\subsection{A repair using the existing inequalities}\label{ch7-a-repair-using-the-existing-inequalities}
+
+In \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Joint/Final.lean\#L14-L61}{Final.lean}, put \(D=10^{410}\) and let \(E\) be the integer in \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Joint/FinalSchedule.lean\#L29}{FinalSchedule.meter}. The source rate is \((8E+2)/(8D-8)\) and the multiplier is \(2^{(8E+2)B\ell+4}\). The literal choice adds \(f=(16r)!\,2^{16rb}\) to \(B\), with \(r=2D\) and \(b=(8D-8)\kappa+10\) for magnitudes bounded by \(n^\kappa\). At \(\kappa=3\) this gives \[
+\log_2\log_2 C_{\rm literal}>16rb=32D(24D-14)>7.67\cdot10^{822}.
+\] This lower bound is on the selected proof witness alone.
+
+Keep \(r,b\) unchanged. Put \(t=16r\) and \(B=\max(10D,\lceil t(b+\lceil\log_2 t\rceil)/8\rceil)\). By Bertrand choose a prime strictly above \(2^{8B}\) and at most \(2^{8B+1}\). Then \(f\le t^t2^{tb}\le2^{8B}\) and \(4\cdot2^b<p\). Set \(\ell=2^{10^{105}+20}(8\cdot10^{110}+1)^2\) directly. The private \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Paint/Parameters.lean\#L126-L171}{at\_size lemma} and Final.run need no divisibility. This yields \(\log_2\log_2 C\) between \(10^{105}\) and \(10^{105}+5000\) by \(8E+2<10^{412}\), \(B<10^{823}\) and \((8\cdot10^{110}+1)^2<10^{222}\). This argument bypasses the generic threshold wrapper.
+
+\subsection{Removing the large sample threshold}\label{ch7-removing-the-large-sample-threshold}
+
+Write \(h=10^{105}\) and \(R=8\cdot10^{110}\). The source uses \(M\ge2^{h+20}(R+1)^2\) on the number of sites. See \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Phase/Bills.lean\#L87}{Bills}, \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Phase/Offer.lean\#L137-L150}{Offer} and \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Phase/Typical.lean}{Typical}. Replace that hypothesis throughout the chain by \(M\ge(h+20)(R+1)^2\).
+
+By \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Phase/Trial.lean\#L15-L38}{Trial}, word probabilities factor over disjoint site fibers. Summing within each fiber gives one by Fair, so the counts are independent. For pair costs take independent words under the untrimmed product laws. Each cost sums \(M\) independent variables in \([0,R]\). The bits inside a site need not be independent.
+
+Hoeffding\textquotesingle s one-sided bound at deviation \(M\) is \(\exp(-2M/R^2)\le2^{-(h+20)}\). Indeed the log moment-generating function of each centered term is at most \(\lambda^2 R^2/8\) by the tilted variance bound \(R^2/4\) and two integrations. Multiply the moment bounds, apply Markov and choose \(\lambda=4/R^2\). Negation gives the lower tail.
+
+Each of the three trim failures has deviation at least \(M\) by \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Phase/Budget.lean\#L34-L39}{Room}. Retained mass is at least \(1-3\cdot2^{-(h+20)}>7/8\), as required by retainMass. The joint upper-tail event has probability at most \(2^{-(h+20)}\). Trimming only deletes mass so this still suffices for prune. No independence after trimming is assumed.
+
+In at\_size the site count is a positive integer multiplier times \(10^{212}\ell(\lfloor\log_2 p\rfloor+1)\). Already \(D>(h+20)(R+1)^2\). Thus \(\ell=1\) suffices when \(p>2^D\). The source uses the large threshold only to supply hlarge in at\_size.
+
+\subsection{Outer schedule}\label{ch7-outer-schedule}
+
+Let \(P\) be position, \(Y\) color and \(O\) other. Then \(P+O+1=D\) and \(Y-P=10^{99}\). In \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Joint/FinalParams.lean\#L28-L34}{potential\_bits}, cancel common terms and take the worst case \(\ell s=1\). The strict inequality becomes \[
+r(8(Y-P)-1)>2Y+D+O+2.
+\] Thus \(r_*=\lfloor(2Y+D+O+2)/(8(Y-P)-1)\rfloor+1\approx2.96157\cdot10^{310}\). The original \(2D\) is about \(6.75\cdot10^{99}\) times as large. This minimum applies to the displayed inequality only. Carry it through potential\_lt, paired\_safe and solver, where the other dependence on \(r\) enters through the determinant condition.
+
+For integer digit width \(b\ge2\kappa+2\), choose \[
+t=16r,\quad m=\max(D,t(b+\lceil\log_2 t\rceil)),\quad
+2^m<p\le2^{m+1},\quad H=(m-4)(D-1),\quad F=(m+1)E .
+\] Take a prime in this interval. The factorial estimate above gives the determinant test. For \(x=\log_2 n\) use \(s=1+\lfloor x/H\rfloor\). As in \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Joint/Step.lean}{Step}, this is a short, fast function of input length. For zero length use one step.
+
+The obligations in \href{https://github.com/LSpinoti/3sum-bound/blob/ed5aa45c3e3636a1e04d7ddba72863fae1351e86/Submission/Offset/FinishLift.lean\#L21-L26}{Safe} and the final spec hold as follows.
+
+\begin{itemize}
+\tightlist
+\item
+  \(n<2^{Hs}\le p^{(D-1)s}\le p^{Es}\). The meter is positive.
+\item
+  The digit dimension \(d=\lfloor(\kappa(\lfloor x\rfloor+2)+2)/b\rfloor+3\) is at most \(Ls\) with \(L=(\kappa+2)(H+2)+3\). Since \(s\le2^s\) and \(16(\operatorname{bitlength}(L)+1)\le m\) (checked), \(d^{16}\le p^s\).
+\item
+  For isolation use \(a_0=2^{(m-4)s}\). Then \(n8^{Ds}a_0\le p^{Ds}\) by \(H+3D+m-4\le mD\). Also \(n^3<a_0^{10D}\) by \(3H<10D(m-4)\). The isolation count remains \(10D\).
+\item
+  The digit bound gives \(d\le(\kappa/b)x+4\). Thus \[
+  2^d p^{Es}\le 2^{4+F} n^{a(b,r)},\qquad a(b,r)=\kappa/b+F/H .
+  \]
+\end{itemize}
+
+Choose the smallest \(b\) with \(a(b,r)<\alpha\). Exact binary search works because \(F/H=(E/(D-1))(1+5/(m-4))\) decreases with \(m\) and \(F+4\) is nondecreasing. For all listed targets \(r_*\) attains the floor \(m=D\), proving optimality for this objective within these constraints. The largest digit width at that floor is about \(2.11\cdot10^{98}\), enough for the exact record. The horizontal line is one design repeated across budgets.
+
+\subsection{Fallback sensitivity}\label{ch7-fallback-sensitivity}
+
+The CSV separately gives sorting plus two pointers a normalized quadratic budget \(2^{4+2x}\) and charges the retuned schedule \(2^{4+qx+F(1+\lfloor x/H\rfloor)}\), with \(q=\kappa/b_{\max}\). Compare their minimum. No instruction-level equivalence of these normalizations is assumed.
+
+Subtract \(\alpha x\) in log space. On block \(j\) the lines meet at \(jF/(2-q)\). The maximum occurs there if inside the block, otherwise at its left edge \((j-1)H\). The crossing is before the right edge. The intersection maxima increase with \(j\) and the left-edge maxima decrease since \(q+F/H<\alpha\). Only \(J=\lfloor(2-q)/(2-q-F/H)\rfloor\) and \(J+1\) need testing. This optimizes a continuous envelope, relaxing \(\log_2 n\) to real \(x\). The script checks against the first 100 blocks. The first intersection is near \(\log_2 n=9.095\cdot10^{819}\). This compares budgets only.
+
+\subsection{Reproduce}\label{ch7-reproduce}
+
+Run python3 optimize.py 3 for the primary CSV. Values 1 and 10 are included as sensitivity checks. The optimizer uses exact rational comparisons even at the record. Run python3 plot.py with Matplotlib to redraw both figures. Run python3 extract.py /path/to/checkout on the pinned source and compare stdout with inputs.json, which includes hashes of the ten files recorded.
+
+Lowering the remaining floor by changing the inner tensor rates or proving a different bound on the field size lies outside this search. All modifications here are proposed mathematical arguments, not a new Lean verification.
+
+\end{document}

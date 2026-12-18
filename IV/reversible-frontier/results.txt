@@ -1,0 +1,8 @@
+78 small optima verified by unrestricted configuration BFS.
+Integer inequalities checked through n=256 up to the product pruning threshold.
+epsilon=1/10: log10 lower on memory slope 1.57485108, log10 lower on product coefficient 3.54633889
+epsilon=1/20: log10 lower on memory slope 4.28527431, log10 lower on product coefficient 6.87907981
+epsilon=1/50: log10 lower on memory slope 12.91823530, log10 lower on product coefficient 16.31304257
+epsilon=1/100: log10 lower on memory slope 27.66870508, log10 lower on product coefficient 31.66713871
+epsilon=1/1000: log10 lower on memory slope 297.59570118, log10 lower on product coefficient 303.59554454
+epsilon=1/10000: log10 lower on memory slope 3005.86566216, log10 lower on product coefficient 3013.86564649

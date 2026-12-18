@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,newpxtext,newpxmath,sourcesanspro,microtype,graphicx,booktabs,tikz,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{102438}\definecolor{blue}{HTML}{144CCA}\definecolor{rust}{HTML}{A13A17}\definecolor{ice}{HTML}{EAF1FC}
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,pdftitle={The price of a gate IV}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries THE PRICE OF A GATE}\fancyhead[R]{\sffamily\small FINITE COMPUTATION  IV}\fancyfoot[L]{\sffamily\small Research note \enspace / \enspace 18 December 2026}\fancyfoot[R]{\sffamily\bfseries\thepage}
+\setlength{\parskip}{6pt}\setlength{\parindent}{0pt}\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\topic}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}{\sffamily\bfseries\color{blue} #1\enspace /\par}\vspace{1mm}{\sffamily\bfseries\fontsize{24}{27}\selectfont #2\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{blue}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{\sffamily #1}}\par\endgroup}
+\newcommand{\e}{\varepsilon}\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}
+\renewcommand{\arraystretch}{1.2}\raggedbottom
+\usepackage{longtable,array,calc,needspace}
+\newcounter{none}
+\providecommand{\tightlist}{}
+\providecommand{\pandocbounded}[1]{#1}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\renewcommand{\subsection}[1]{\par\Needspace{6\baselineskip}\sub{#1}}
+\renewcommand{\subsubsection}[1]{\par\Needspace{5\baselineskip}{\sffamily\bfseries #1}\par}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000\clubpenalty=10000
+\begin{document}\color{navy}
+\pdfbookmark[1]{Guide to the results}{guide}
+{\sffamily\bfseries\color{blue} PART IV\quad /\quad COLLECTED PROOFS}\par
+{\sffamily\bfseries\fontsize{28}{32}\selectfont How fast can the coefficient grow?\par}
+\medskip
+A smaller exponent can demand a much larger coefficient. To know when this is unavoidable, we need to specify the resource, the allowed operations and the range of input sizes. The seven notes that follow give different answers under different choices.
+\sub{Guide to the results}
+\newcommand{\entry}[3]{\par\noindent\hyperref[start#1]{\textsf{\textbf{#1\quad #2}}\hfill\textbf{\pageref*{start#1}}}\par\nopagebreak\vspace{-4pt}#3\par}
+\entry{1}{One output and an exact gate count}{An exact lower bound for nonnegative circuits and a min-plus analogue. Subtraction makes the arithmetic problem much cheaper.}
+\entry{2}{A test for galactic coefficients}{A generating function prices unavoidable work. Listing factorizations separates output cost from internal computation.}
+\entry{3}{The cost of reversible checkpointing}{A chain recurrence gives a forbidden time--space region and a sharp asymptotic product bound.}
+\entry{4}{From chains to arbitrary memory}{Graph projections, a counting argument for reversible queries and an application to algebraic proof size.}
+\entry{5}{When an algorithm must reread}{Two applications of information recovery to an online filter and to pointer following in a read-only array.}
+\entry{6}{Storing partial answers}{A stronger lower bound and an exact schedule theorem for the filter. The sixteen-input example shows why the schedule restriction matters.}
+\entry{7}{What the 3SUM bounds measure}{An optimization of a particular proof budget. The construction gives no lower bound on arbitrary 3SUM algorithms.}
+\note{Working proofs, 18 December 2026. The original research files and verification programs accompany this volume. Computation checks finite cases. The general proofs have not been independently reviewed.}

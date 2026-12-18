@@ -1,0 +1,5 @@
+Triangularity, unique charging and buffer bounds passed for n=2,4,...,512.
+Full binary block recovery by enumeration passed for L=1,2,4,8.
+1048576 1024 4195328 8390656
+1048576 262144 262144 524288
+1048576 524288 0 0

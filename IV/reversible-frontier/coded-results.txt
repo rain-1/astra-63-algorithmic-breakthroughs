@@ -1,0 +1,11 @@
+66 symbolic full-map comparisons passed through n=2048.
+Source intervals disjoint at every request time through n=256.
+n S lower coded buffer
+4 1 1 1 2
+8 2 2 2 4
+16 4 4 5 8
+32 4 20 32 40
+1048576 1 17301547 18350083 18874370
+1048576 1024 6839296 8041813 8390656
+1048576 262144 262144 349525 524288
+1048576 524288 0 0 0

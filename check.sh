@@ -14,4 +14,6 @@ echo 'PART III / minimum products'
 python3 III/w-geometry/check.py
 echo 'PART III / one surplus product'
 python3 III/w-geometry/check_surplus.py
+python3 I/exponent-overhead/block_gap.py
+sh IV/check.sh
 echo 'Completed all finite checks.'

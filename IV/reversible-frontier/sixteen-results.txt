@@ -1,0 +1,5 @@
+All output coefficients verified. Persistent words after each round: [1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 2, 1, 0]
+9 0 0x1600
+10 3 0x5c00
+11 7 0x9800
+12 5 0x7000

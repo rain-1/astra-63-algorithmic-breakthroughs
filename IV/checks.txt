@@ -1,0 +1,73 @@
+3sum-frontier/verify
+Passed 66 optimized configurations and 660 block endpoint tests.
+reversible-frontier/check
+78 small optima verified by unrestricted configuration BFS.
+Integer inequalities checked through n=256 up to the product pruning threshold.
+epsilon=1/10: log10 lower on memory slope 1.57485108, log10 lower on product coefficient 3.54633889
+epsilon=1/20: log10 lower on memory slope 4.28527431, log10 lower on product coefficient 6.87907981
+epsilon=1/50: log10 lower on memory slope 12.91823530, log10 lower on product coefficient 16.31304257
+epsilon=1/100: log10 lower on memory slope 27.66870508, log10 lower on product coefficient 31.66713871
+epsilon=1/1000: log10 lower on memory slope 297.59570118, log10 lower on product coefficient 303.59554454
+epsilon=1/10000: log10 lower on memory slope 3005.86566216, log10 lower on product coefficient 3013.86564649
+reversible-frontier/verify_graphs
+10106 ordered single-sink DAGs, 60261 graph/cap pairs, 187 layer/cap pairs passed.
+reversible-frontier/check_explicit
+Triangularity, unique charging and buffer bounds passed for n=2,4,...,512.
+Full binary block recovery by enumeration passed for L=1,2,4,8.
+1048576 1024 4195328 8390656
+1048576 262144 262144 524288
+1048576 524288 0 0
+reversible-frontier/coded
+66 symbolic full-map comparisons passed through n=2048.
+Source intervals disjoint at every request time through n=256.
+n S lower coded buffer
+4 1 1 1 2
+8 2 2 2 4
+16 4 4 5 8
+32 4 20 32 40
+1048576 1 17301547 18350083 18874370
+1048576 1024 6839296 8041813 8390656
+1048576 262144 262144 349525 524288
+1048576 524288 0 0 0
+reversible-frontier/check_masks
+40955 mask/length/capacity cases passed: conflict test equals effective matrix cut-rank test.
+reversible-frontier/sixteen
+All output coefficients verified. Persistent words after each round: [1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 2, 1, 0]
+9 0 0x1600
+10 3 0x5c00
+11 7 0x9800
+12 5 0x7000
+galactic-law/check
+Generator and independent multiplicity DP agree through 4096
+.1 1.468514 5.856421
+.05 5.213699 10.462607
+.01 38.560795 45.872343
+.001 427.425892 437.729644
+.0009 475.589320 486.030257
+lower bound on log10 jump: 37.859675758191831182829042523416855135756882700798166108921
+weighted-xor/check
+k N masks monotone_gates Walsh_upper
+1 2 2 9 12
+2 4 3 26 36
+3 8 5 84 96
+4 16 7 230 240
+5 32 10 649 576
+6 64 14 1805 1344
+7 128 19 4882 3072
+8 256 25 12824 6912
+9 512 33 33824 15360
+10 1024 43 88106 33792
+11 2048 55 225334 73728
+12 4096 70 573509 159744
+13 8192 88 1441879 344064
+16 65536 169 22151336 3342336
+32 4294967296 2765 23751169149644 425201762304
+64 18446744073709551616 158745 5856656775962045542722584 3597115094373362565120
+128 340282366920938463463374607431768211456 53376275 36326010388845829367797070948590207581920589074 131689275998403185360325973076094297833472
+epsilon, lower and upper logs base 10 of the optimal all-size gate coefficient
+.1 3.6458375 5.6303254
+.05 8.4936816 10.7835296
+.01 49.0166375 52.0091630
+.001 511.8041466 515.7975383
+.0009 569.0162035 573.0553624
+log10 jump lower bound 53.21866524183175056407416716312405401793384215413783574328160188

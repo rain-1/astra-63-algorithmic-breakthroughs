@@ -1,0 +1,1 @@
+10106 ordered single-sink DAGs, 60261 graph/cap pairs, 187 layer/cap pairs passed.

@@ -1,14 +1,15 @@
 # The price of a gate
 
-Research collection · 17 December 2026
+Research collection · 17–18 December 2026
 
-[Read the complete volume](the-price-of-a-gate.pdf) or open [the position essay](essay.html) in a browser. The volume preserves each paper’s original page numbers. Use the PDF bookmarks to navigate.
+[Read the complete volume](the-price-of-a-gate.pdf), browse the [theorem index](THEOREMS.md) or open [the position essay](essay.html) in a browser. The volume preserves each paper’s original page numbers. Use the PDF bookmarks to navigate.
 
 | Volume pages | Paper | Subject |
 |---|---|---|
 | 1–10 | [Part I](I/finite-costs.pdf) | Artificial separations, program generation, gate costs and reusable blocks |
 | 11–19 | [Part II](II/finite-II.pdf) | Nonconvex frontiers, finite witnesses, joint tensor products and the Fourier question |
 | 20–27 | [Part III](III/finite-III.pdf) | Gate overhead, border complexity, cancellation and the fifth multiplication |
+| 28–52 | [Part IV](IV/finite-IV.pdf) | Weighted XOR, exponent laws, reversible computation, online convolution and 3SUM |
 
 ## Proof supplements
 
@@ -25,7 +26,9 @@ The essay and earlier papers preserve the order of discovery. Use the latest pap
 
 Each paper has a matching LaTeX source in its own directory. Run pdflatex twice there with TeX Live including newpx, sourcesanspro and TikZ. Run `python3 assemble.py` from the collection root with pypdf installed to rebuild the combined volume.
 
-## Next questions
+Part IV includes all seven Markdown manuscripts. Its standalone LaTeX source builds directly. To regenerate it after editing the notes, run `python3 build.py` in IV with Pandoc 3 on PATH, then run pdflatex twice. [Part IV checks](IV/checks.txt) include symbolic circuit tests, graph searches, schedule checks and numerical bounds. The [theorem index](THEOREMS.md) lists the current questions across all parts.
+
+## Next questions for Part III
 
 1. Can a five-product formula beat the cancellation exponent 4/5 outside the fifth-root construction?
 2. What exponent is achievable with six products, one short of exact rank seven?
